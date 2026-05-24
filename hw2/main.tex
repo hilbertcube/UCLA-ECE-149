@@ -1,0 +1,730 @@
+\documentclass[answers]{exam}
+\renewcommand{\solutiontitle}{\noindent\textbf{}\par\noindent}
+
+\usepackage{fullpage} % Package to use full page
+\usepackage{parskip} % Package to tweak paragraph skipping
+\usepackage{tikz} % Package for drawing
+\usepackage{amsmath}
+\usepackage{blindtext}
+%\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multicol}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{nameref}
+\usepackage{minted}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newcommand{\mypoints}[1]{\textcolor{red}{(#1 points)}}
+\newcommand{\myinput}[1]{\textcolor{blue}{#1}}
+
+\title{\normalfont \normalsize
+\textsc{{Department of Electrical and Computer Engineering, UCLA \\
+EC ENGR 149: The Foundations of Computer Vision}}
+\date{\vspace{-12ex}}
+}
+\begin{document}
+\maketitle
+\rule{\linewidth}{0.8pt} \\[6pt] 
+\noindent
+\large\textbf{\textsc{Instructor:}} Prof. Achuta Kadambi \hfill \large\textbf{\textsc{Name:}} \myinput{Don Le}\\
+\large\textbf{\textsc{TA:}} Alexander Vilesov \hfill 
+\large\textbf{\textsc{UID:}} \myinput{706752260}
+\rule{\linewidth}{0.8pt} \\[6pt] 
+
+\begin{center}
+{\textsc{Homework 2}} 
+\end{center}
+% \vspace{2cm}
+
+
+\begin{table}[h]
+\centering
+\resizebox{0.8\textwidth}{!}{%
+\begin{tabular}{cccc}
+\hline
+\multicolumn{1}{c}{\textsc{Problem}} &
+\multicolumn{1}{c}{\textsc{Type}} &
+\multicolumn{1}{c}{\textsc{Topic}} & \multicolumn{1}{c}{\textsc{Max. Points}} \\  \hline \\ 
+ 1 & Analytical & Filter Design &  10 \\ [2mm]
+ 2 & Analytical + Coding & Blob Detection &  10 \\ [2mm]
+ 3 & Coding & Corner Detection &  10 \\ [2mm]
+ 4 & Analytical & 2D Transformation &  10 \\ [2mm]
+ 5 & Analytical & Interview Question & 5 \\ [2mm]
+\hline
+\end{tabular}
+}
+\caption*{}
+\label{}
+\end{table}
+
+\newpage
+
+\section*{Motivation}
+
+In the previous homework, we have seen how to process images using convolutions and mine images for features such as edges using image gradients. In this homework, we will detect other types of useful features in images such as blobs and corners that can be useful for a variety of computer vision tasks. We then transition from detecting useful features in images to relating different images via 2D transformations.
+
+The problem set consists of: 
+\begin{itemize}
+    \item analytical questions to solidify the concepts covered in the class; and
+    \item coding questions to implement some of the algorithms described in class using Python.
+\end{itemize}
+
+\section*{Homework Layout}
+The homework consists of 5 problems in total, with subparts for each problem. There are 2 types of problems in this homework - analytical and coding. We encourage you to answer all the problems using the Overleaf document; however, handwritten solutions will also be accepted. The overleaf link is here: \url{https://www.overleaf.com/read/rjdcmvvmzvsb#4ebb5e}. The coding jupyter notebook is: \url{https://colab.research.google.com/drive/1RvZa4Ga4VUuEn4uYFXD_bmQqoCs9WfYw?usp=sharing}
+
+\section*{Submission}
+
+Submission will be done via Gradescope. You will need to submit two things into ONE merged PDF: (1) this PDF with answers filled out (from Overleaf), (2) a PDF printout of your .ipynb file with all cells executed. You do not need to submit you .ipynb file separately. 
+
+
+\newpage
+\section{Filter Design \mypoints{10.0}}
+In the class you were taught the Central Difference/Laplacian filter for detecting the edges in an image (by computing the gradients along the horizontal and vertical directions). In the discussion we derived those filters by approximating the first (for gradient) and second derivative (for Laplacian) of a univariate function $f(x)$ using the Taylor series expansion of $f(x+h)$ and $f(x-h)$, where $h$ is a small perturbation around $x$ with $h=1$ for the discrete case. These filters only consider the adjacent neighbours of the current pixel. In this question you will derive a high-order approximation for the two filters, such that the filters will use 2 adjacent neighbours. To summarize, you will be deriving a higher order approximation to the first/second derivative of $f(x)$. We will use $f^{(1)}(x),f^{(2)}(x)$ to denote the first and second derivative respectively.
+
+\subsection{Compute $f(x+h)$ \mypoints{1.0}}
+Write the Taylor series approximation for $f(x+h)$ around $f(x)$, such that the approximation error tends to 0 as $h^5$, i.e. consider only the first 5 terms in the Taylor series approximation. Use $f^{(1)}(x)$ for the first derivative, $f^{(2)}(x)$ for the second derivative and so on. 
+\begin{solution}
+
+$$f(x+h)= f(x)+f^{(1)}(x)h + \frac{f^{(2)}(x)}{2!}h^2 + \frac{f^{(3)}(x)}{3!}h^3+\frac{f^{(4)}(x)}{4!}h^4 + \mathcal{O}(h^5)$$
+
+\end{solution}
+
+\subsection{Compute $f(x-h)$ \mypoints{1.0}}
+Similarly, write the Taylor series approximation for $f(x-h)$ around $f(x)$, such that the approximation error tends to 0 as $h^5$.
+\begin{solution}
+
+
+$$f(x+h)= f(x)-f^{(1)}(x)h + \frac{f^{(2)}(x)}{2!}h^2 - \frac{f^{(3)}(x)}{3!}h^3+\frac{f^{(4)}(x)}{4!}h^4 + \mathcal{O}(h^5)$$
+
+
+\end{solution}
+
+\subsection{Compute $f(x+h)-f(x-h)$ \mypoints{1.0}}
+\label{difference}
+Using the expressions you obtained in the previous two parts, compute the expression for $f(x+h)-f(x-h)$. You may assume that $\mathcal{O}(h^5)$ tends to 0, so that you can neglect the term. You will be using this result to compute a high-order approximation to $f^{1}(x)$.
+\begin{solution}
+
+\[
+f(x + h) - f(x-h) = 2hf^{(1)}(x) + \frac{f^{(3)}(x)}{3}h^3
+\]
+
+
+\end{solution}
+
+\subsection{Unknowns at each pixel \mypoints{1.0}}
+\label{unknowns}
+Let's assume that you have access to $f(x)$, which is a 1D signal (or equivalently one row in an image). This means that you can easily obtain the values for $f(x)$, $f(x \pm h)$, $f(x \pm 2h)$ and so on (assuming appropriate zero padding for start and end values). However, for each pixel $x$, if you only consider using its adjacent neighbours ($\pm h$), then the equation in the previous part has 2 unknowns. What are the two unknowns?
+\textit{Note:} $h=1$ for the discrete case, so $h$ is not an unknown. But don't substitute $h=1$ as of now; we will substitute it later.
+\begin{solution}
+
+In the equation
+$$f(x + h) - f(x-h) = 2hf^{(1)}(x) + \frac{f^{(3)}(x)}{3}h^3,$$
+the left-hand side is directly observable from the pixel values. The two unknowns on the right-hand side are
+$$f^{(1)}(x)\quad\text{and}\quad f^{(3)}(x).$$
+
+\end{solution}
+
+\subsection{Compute $f^{(1)}(x)$ \mypoints{1.0}}
+\label{gradient}
+From the previous part, you know that for each pixel $x$, if we only consider $x \pm h$, then we have 1 equation and 2 variables (underdetermined system). To mitigate this issue, we consider two adjacent neighbours for each pixel ($x \pm 2h$) in addition to $x \pm h$. Replace $h$ with $2h$ in the previous equation and you will get another equation for that pixel. So now, for each pixel, you have 2 equations and 2 variables. One equation should have $f(x \pm h)$ and the other should have $f(x \pm 2h)$. Using these two equations, solve for $f^{(1)}(x)$.
+\begin{solution}
+
+Using $\pm h$,
+\begin{equation}\label{eq:h}
+    f(x + h) - f(x-h) = 2hf^{(1)}(x) + \frac{f^{(3)}(x)}{3}h^3
+\end{equation}
+
+Using $\pm 2h$,
+\begin{equation}\label{eq:2h}
+    f(x + 2h) - f(x-2h) = 4hf^{(1)}(x) + \frac{8f^{(3)}(x)}{3}h^3
+\end{equation}
+Multiply equation (\ref{eq:h}) by 8, and then subtract from (\ref{eq:2h}), we obtain
+\[
+8\bigl[f(x+h)-f(x-h)\bigr] - \bigl[f(x+2h)-f(x-2h)\bigr] = 12h\,f^{(1)}(x)
+\]
+Therefore,
+\[
+f^{(1)}(x) = \frac{8\bigl[f(x+h)-f(x-h)\bigr] - \bigl[f(x+2h)-f(x-2h)\bigr]}{12h}
+\]
+
+\end{solution}
+
+\subsection{Convolution Kernel \mypoints{1.0}}
+What is the convolution kernel corresponding to the new filter for $f^{(1)}(x)$? Substitute $h=1$ for the discrete case. This filter is now a higher order central-difference filter which can be used to compute the gradients/edges.
+\begin{solution}
+
+
+Substituting $h=1$ and collecting coefficients at each offset:
+\[
+f^{(1)}(x) = \frac{1}{12}\bigl[f(x-2h) \cdot (+1) + f(x-h) \cdot (-8) + f(x) \cdot 0 + f(x+h) \cdot (+8) + f(x+2h) \cdot (-1)\bigr]
+\]
+The convolution kernel is:
+\[
+k = \frac{1}{12}\begin{bmatrix} 1 & -8 & 0 & 8 & -1 \end{bmatrix}
+\]
+
+
+\end{solution}
+
+\subsection{Laplacian Filter \mypoints{1.0}}
+We will repeat the same exercise as the previous parts; however, now we compute a higher order approximation to the Laplacian filter. Similar to \ref{difference}, compute the expression for $f(x+h) + f(x-h)$.
+\begin{solution}
+
+Adding the Taylor expansions of $f(x+h)$ and $f(x-h)$, the odd-order terms cancel:
+\[
+f(x+h) + f(x-h) = 2f(x) + f^{(2)}(x)h^2 + \frac{f^{(4)}(x)}{12}h^4
+\]
+Rearranging:
+\[
+f(x+h) + f(x-h) - 2f(x) = f^{(2)}(x)h^2 + \frac{f^{(4)}(x)}{12}h^4
+\]
+
+\end{solution}
+
+\subsection{Unknowns for the Laplacian \mypoints{1.0}}
+Similar to \ref{unknowns}, what are the two unknowns for each pixel in the expression from the previous part?
+\begin{solution}
+The left-hand side $f(x+h) + f(x-h) - 2f(x)$ is observable from pixel values, so the two unknowns are $f^{(2)}(x)$ and $f^{(4)}(x)$.
+\end{solution}
+
+\subsection{Compute $f^{(2)}(x)$ \mypoints{1.0}}
+Similar  to \ref{gradient}, use $f(x \pm 2h)$ to solve for $f^{(2)}(x)$. Write the expression for $f^{(2)}(x)$.
+\begin{solution}
+
+\textbf{Equation 1} (using $\pm h$):
+\[
+f(x+h) + f(x-h) - 2f(x) = f^{(2)}(x)h^2 + \frac{f^{(4)}(x)}{12}h^4
+\]
+\textbf{Equation 2} (replacing $h \to 2h$):
+\[
+f(x+2h) + f(x-2h) - 2f(x) = 4f^{(2)}(x)h^2 + \frac{16\,f^{(4)}(x)}{12}h^4
+\]
+Multiply Equation 1 by 16 and subtract Equation 2 to eliminate $f^{(4)}(x)$:
+\[
+16\bigl[f(x+h)+f(x-h)-2f(x)\bigr] - \bigl[f(x+2h)+f(x-2h)-2f(x)\bigr] = 12\,f^{(2)}(x)h^2
+\]
+Therefore,
+\[
+\quad f^{(2)}(x) = \frac{-f(x+2h) + 16f(x+h) - 30f(x) + 16f(x-h) - f(x-2h)}{12h^2}
+\]
+
+
+\end{solution}
+
+\subsection{Convolution Kernel \mypoints{1.0}}
+What is the corresponding convolution for the filter you derived in the previous part? Use $h=1$ for the discrete case.
+\begin{solution}
+
+Substituting $h=1$ and collecting coefficients at each offset:
+\[
+f^{(2)}(x) = \frac{1}{12}\bigl[f(x-2h)\cdot(-1) + f(x-h)\cdot(+16) + f(x)\cdot(-30) + f(x+h)\cdot(+16) + f(x+2h)\cdot(-1)\bigr]
+\]
+The convolution kernel is:
+\[
+k = \frac{1}{12}\begin{bmatrix} -1 & 16 & -30 & 16 & -1 \end{bmatrix}
+\]
+
+\end{solution}
+
+\newpage
+\section{Blob Detection \mypoints{10.0}}
+In this question, you will be using the Laplacian of Gaussian (LoG) filter to detect blobs in an image. Let's consider a 2D Gaussian $G_{\sigma}(x,y) = \dfrac{1}{2\pi \sigma^2} e^{-\big(\dfrac{x^2+y^2}{2\sigma^2}\big)}$. Remember that we need to smooth the image using a Gaussian filter before computing the Laplacian to prevent noise amplification. However, instead of computing the Laplacian after filtering the image with a Gaussian kernel, we can directly filter the image with the Laplacian of Gaussian filter.
+
+\subsection{Compute $\dfrac{\partial^2G_{\sigma}(x,y)}{\partial x^2}$ \mypoints{1.0}}
+Write the expression for $\dfrac{\partial ^2G_{\sigma}(x,y)}{\partial x^2}$.
+\begin{solution}
+
+With $G_\sigma(x,y)=\dfrac{1}{2\pi\sigma^2}e^{-(x^2+y^2)/(2\sigma^2)}$, taking the first partial derivative with respect to $x$:
+\[
+\frac{\partial G_\sigma}{\partial x} = -\frac{x}{\sigma^2}\,G_\sigma(x,y).
+\]
+Differentiating once more (product rule):
+\[
+\frac{\partial^2 G_\sigma(x,y)}{\partial x^2} = \frac{x^2-\sigma^2}{\sigma^4}\,G_\sigma(x,y) = \frac{1}{2\pi\sigma^6}\,(x^2-\sigma^2)\,e^{-(x^2+y^2)/(2\sigma^2)}.
+\]
+
+\end{solution}
+
+\subsection{Compute $\dfrac{\partial^2G_{\sigma}(x,y)}{\partial y^2}$ \mypoints{1.0}}
+Write the expression for $\dfrac{\partial^2G_{\sigma}(x,y)}{\partial y^2}$.
+\begin{solution}
+
+By the symmetry of $G_\sigma$ in $x$ and $y$, the same calculation yields
+\[
+\frac{\partial^2 G_\sigma(x,y)}{\partial y^2} = \frac{y^2-\sigma^2}{\sigma^4}\,G_\sigma(x,y) = \frac{1}{2\pi\sigma^6}\,(y^2-\sigma^2)\,e^{-(x^2+y^2)/(2\sigma^2)}.
+\]
+
+\end{solution}
+
+\subsection{Laplacian of a 2D Gaussian \mypoints{1.0}}
+Using the results from the previous parts, write the expression for the Laplacian of a 2D Gaussian, $L(x,y)$.
+\begin{solution}
+
+Adding the two second derivatives:
+\[
+L(x,y) = \frac{\partial^2 G_\sigma}{\partial x^2} + \frac{\partial^2 G_\sigma}{\partial y^2}
+= \frac{x^2 + y^2 - 2\sigma^2}{\sigma^4}\,G_\sigma(x,y)
+= \frac{1}{2\pi\sigma^6}\,(x^2+y^2-2\sigma^2)\,e^{-(x^2+y^2)/(2\sigma^2)}.
+\]
+
+\end{solution}
+
+\subsection{Scale-Normalization \mypoints{1.0}}
+In class, we studied that it is important to normalize the scale of $L(x,y)$ before using it for blob detection. What is the normalization factor? Provide justification.
+\begin{solution}
+
+The normalization factor is $\sigma^2$, giving the scale-normalized LoG
+\[
+L_{\text{norm}}(x,y;\sigma) = \sigma^2\,L(x,y) = \frac{x^2+y^2-2\sigma^2}{2\pi\sigma^4}\,e^{-(x^2+y^2)/(2\sigma^2)}.
+\]
+Without this factor, the magnitude of the LoG response decays as $1/\sigma^2$ as $\sigma$ grows (because the Gaussian spreads its energy over a larger area), so larger blobs would systematically produce smaller responses. Multiplying by $\sigma^2$ exactly compensates for this decay, making responses comparable across scales so that maxima of $|L_{\text{norm}}|$ in $(x,y,\sigma)$ space identify blobs of their characteristic size.
+
+\end{solution}
+
+\subsection{LoG Filter \mypoints{1.0}}
+(See the Jupyter notebook) Using the expression for $L(x,y)$ and the scale normalization, write a Python function which will compute the LoG Filter.
+\begin{solution}
+\begin{minted}{python}
+def log_filter(size: int, sigma: float):
+    assert size % 2 == 1
+    k = size // 2
+    ax = np.arange(-k, k + 1)
+    xx, yy = np.meshgrid(ax, ax)
+    r2 = xx**2 + yy**2
+    # Scale-normalized Laplacian of Gaussian (multiplied by sigma^2)
+    kernel = (r2 - 2.0 * sigma**2) / (2.0 * np.pi * sigma**4) \
+             * np.exp(-r2 / (2.0 * sigma**2))
+    return kernel
+\end{minted}
+\end{solution}
+
+\subsection{$\sigma$ values \mypoints{1.0}}
+(See the Jupyter notebook) What are the 5 sigma values which give the maximum response? To visualize the response, you can use the colormap in the Jupyter notebook.
+\begin{solution}
+
+For a circular blob of radius $r$, the LoG produces its maximum response at $\sigma = r/\sqrt{2}$. The blob radii in the test image are $r \in \{5, 10, 15, 20, 35\}$, which gives:
+\[
+\sigma_1 \approx 3.54,\quad \sigma_2 \approx 7.07,\quad \sigma_3 \approx 10.61,\quad \sigma_4 \approx 14.14,\quad \sigma_5 \approx 24.75.
+\]
+
+\end{solution}
+
+\subsection{Visualize LoG Filter \mypoints{1.0}}
+(See the Jupyter notebook) In this sub-part you will visualize the LoG filter. Copy the saved image from the Jupyter notebook here. 
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Images/question_2_7.pdf}
+\end{figure}
+\end{solution}
+
+\subsection{Visualize the blob detection results \mypoints{3.0}}
+(See the Jupyter notebook) In this sub-part you will visualize the blob detection results. Copy the saved image from the Jupyter notebook here. 
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Images/question_2_8.pdf}
+\end{figure}
+\end{solution}
+
+\newpage
+\section{Corner Detection \mypoints{10.0}}
+
+In this question, you will be implementing the Harris corner detector. As discussed in class, corners generally serve as useful features.
+
+\subsection{Computing Image Gradients Using Sobel Filter \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will write a function that computes image gradients using the Sobel filter. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}{python}
+def compute_image_gradient(image: np.array):
+    img_gradient_x = conv2D(image, sobel_x)
+    img_gradient_y = conv2D(image, sobel_y)
+    return img_gradient_x, img_gradient_y
+\end{minted}
+\end{solution}
+
+\subsection{Visualizing the Image Gradients \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will visualize the image gradients. Copy the saved image from the Jupyter notebook here.
+
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Images/question_3_2.pdf}
+\end{figure}
+\end{solution}
+
+\subsection{Computing the Covariance Matrix \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will write a function that computes the covariance matrix of the image gradients. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[breaklines]{python}
+def grad_covariance(image: np.array, size: int):
+    Ix, Iy = compute_image_gradient(image)
+    box = average_filter(size)
+    Ixx = conv2D(Ix * Ix, box)
+    Iyy = conv2D(Iy * Iy, box)
+    Ixy = conv2D(Ix * Iy, box)
+    return Ixx, Ixy, Iyy
+\end{minted}
+\end{solution}
+
+\subsection{Harris Corner Response \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will write a function that computes the Harris response function. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[breaklines]{python}
+def harris_response(image: np.array, k: float, size: int):
+    Ixx, Ixy, Iyy = grad_covariance(image, size)
+    det_M = Ixx * Iyy - Ixy * Ixy
+    trace_M = Ixx + Iyy
+    return det_M - k * trace_M ** 2
+\end{minted}
+\end{solution}
+
+\subsection{Visualizing the Harris Corner Detector \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will visualize the Harris corner detections. Copy the saved image from the Jupyter notebook here.
+
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Images/question_3_5.pdf}
+\end{figure}
+\end{solution}
+
+\subsection{Thresholding the Harris Response \mypoints{1.0}}
+To remove duplicate detections, you will write a function that applies non-maximum suppression to the Harris corner detections. To make writing this function easier, you will implement it in various parts.
+
+(See the Jupyter notebook). In this sub-part, you will implement the first step of non-maximum suppression: thresholding the Harris response to obtain candidate corner detections. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[breaklines]{python}
+def threshold_harris_response(harris_response: np.array, threshold: float):
+    return np.argwhere(harris_response > threshold)
+\end{minted}
+\end{solution}
+
+\subsection{Sorting Candidate Detections \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will sort the candidate detections by maximum Harris response value. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[breaklines]{python}
+def sort_detections(candidate_detections: np.array, harris_response: np.array):
+    scores = harris_response[candidate_detections[:, 0], candidate_detections[:, 1]]
+    order = np.argsort(-scores)  # descending
+    return candidate_detections[order]
+\end{minted}
+\end{solution}
+
+\subsection{Suppressing Non-max Detections \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will implement the final step of non-maximum suppression: removing corner detections that are not local maxima. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[breaklines]{python}
+def local_max(sorted_detections: np.array, distance: float):
+    kept = []
+    suppressed = np.zeros(len(sorted_detections), dtype=bool)
+    for i, p in enumerate(sorted_detections):
+        if suppressed[i]:
+            continue
+        kept.append(p)
+        for j in range(i + 1, len(sorted_detections)):
+            if not suppressed[j] and l2_distance(p, sorted_detections[j]) < distance:
+                suppressed[j] = True
+    return np.array(kept)
+\end{minted}
+\end{solution}
+
+\subsection{Non-Maximum Suppression: Putting it all together \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will write a function that performs non-maximum suppression on the Harris corner response. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[breaklines]{python}
+def non_max_suppression(harris_response: np.array, distance: float, threshold: float):
+    candidates = threshold_harris_response(harris_response, threshold)
+    if len(candidates) == 0:
+        return candidates
+    sorted_dets = sort_detections(candidates, harris_response)
+    return local_max(sorted_dets, distance)
+\end{minted}
+\end{solution}
+
+
+\subsection{Visualizing Harris Corner Detections + Non-maximum Suppression \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will visualize the Harris corner detections after non-maximum suppression has been applied. Copy the saved image from the Jupyter notebook here. Duplicate corner detections should now be removed.
+
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Images/question_3_10.pdf}
+\end{figure}
+\end{solution}
+
+\newpage
+\section{2D Transformation \mypoints{10.0}}
+In this question, you will be identifying different 2D transformations. You will be given a set of feature points $x$ and the corresponding transformed points $x'$. Given these two set of points, you have to identify the 2D transformation. For the first 5 sub-parts, there is only one transformation (translation, scaling, rotation, shearing). For the next parts, there may be more than one transformation.
+While justifying your answer for each part you should also write the $3 \times 3$ transformation matrix $M$.
+
+\subsection{Example 1 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(2,2), (3,2), (3,3), (2,3)\}$. Identify the transformation and justify:
+\begin{solution}
+
+Every point shifts by the same offset $(+1, +1)$, which is a \textbf{translation} with $t_x = 1$, $t_y = 1$.
+
+Verification: $(1,1)\to(2,2),\ (2,1)\to(3,2),\ (2,2)\to(3,3),\ (1,2)\to(2,3)$.
+
+\[
+M = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+
+\end{solution}
+
+\subsection{Example 2 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(0,\sqrt{2}), (\sqrt{2}-\frac{1}{\sqrt{2}},\sqrt{2}+\frac{1}{\sqrt{2}}), (0,2\sqrt{2}), (\frac{1}{\sqrt{2}}-\sqrt{2},\sqrt{2}+\frac{1}{\sqrt{2}})\}$. Identify the transformation and justify:
+\begin{solution}
+
+The distance from the origin is preserved: $\|(1,1)\| = \|(0,\sqrt{2})\| = \sqrt{2}$, ruling out scaling. The angle of $(1,1)$ is $45°$ and the angle of $(0,\sqrt{2})$ is $90°$, a $+45°$ shift, so this is a \textbf{rotation by $\theta = 45°$}.
+
+Verification using the rotation matrix with $\cos 45° = \sin 45° = \tfrac{1}{\sqrt{2}}$:
+\[
+\begin{bmatrix}\frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}}\end{bmatrix}
+\begin{bmatrix}1\\1\end{bmatrix}
+= \begin{bmatrix}0\\\sqrt{2}\end{bmatrix}.
+\]
+
+\[
+M = \begin{bmatrix} \cos 45° & -\sin 45° & 0 \\ \sin 45° & \cos 45° & 0 \\ 0 & 0 & 1 \end{bmatrix}
+= \begin{bmatrix} \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} & 0 \\ \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+\end{solution}
+
+\subsection{Example 3 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(-1,1), (-1,2), (-2,2), (-2,1)\}$. Identify the transformation and justify:
+\begin{solution}
+
+Every point follows the rule $(x, y) \to (-y, x)$:
+\[
+(1,1) \to (-1, 1), \quad (2,1) \to (-1, 2), \quad (2,2) \to (-2, 2), \quad (1,2) \to (-2, 1).
+\]
+This is a \textbf{rotation by $90°$ counter-clockwise} about the origin.
+
+\[
+M = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+\end{solution}
+
+\subsection{Example 4 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(3,5), (6,5), (6,10), (3,10)\}$. Identify the transformation and justify:
+\begin{solution}
+
+The coordinate ratios are constant: $x'/x = 3$ and $y'/y = 5$ for every point. This is a \textbf{scaling} with $s_x = 3$, $s_y = 5$.
+
+Verification:
+\[
+(1,1) \to (3,5), \quad (2,1) \to (6,5), \quad (2,2) \to (6,10), \quad (1,2) \to (3,10).
+\]
+
+\[
+M = \begin{bmatrix} 3 & 0 & 0 \\ 0 & 5 & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+\end{solution}
+
+\subsection{Example 5 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(4,6), (5,11), (8,12), (7,7)\}$. Identify the transformation and justify:
+\begin{solution}
+
+The transformed shape is no longer axis-aligned, suggesting a shear. Assume an affine map without translation, $x' = ax + by$, $y' = cx + dy$. Substituting $(1,1) \to (4,6)$ and $(2,1) \to (5,11)$:
+\[
+a + b = 4, \qquad 2a + b = 5 \;\Rightarrow\; a = 1,\ b = 3.
+\]
+\[
+c + d = 6, \qquad 2c + d = 11 \;\Rightarrow\; c = 5,\ d = 1.
+\]
+
+Verification on the remaining points:
+\[
+(2,2) \to (1\cdot2 + 3\cdot2,\ 5\cdot2 + 1\cdot2) = (8, 12), \quad (1,2) \to (1 + 6,\ 5 + 2) = (7, 7). \checkmark
+\]
+
+This is a \textbf{shear} with shear factors $sh_x = 3$ (in $x$ proportional to $y$) and $sh_y = 5$ (in $y$ proportional to $x$).
+
+\[
+M = \begin{bmatrix} 1 & 3 & 0 \\ 5 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+
+\end{solution}
+
+\subsection{Example 6 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(0,2), (0,3), (-1,3), (-1,2)\}$. Identify the two transformations and their order and justify:
+
+\begin{solution}
+
+The quadrilateral is still a unit square, so no scaling. Try a \textbf{rotation by $90°$ CCW followed by a translation}.
+
+Rotation $(x,y)\to(-y, x)$:
+\[
+(1,1)\to(-1,1), \quad (2,1)\to(-1,2), \quad (2,2)\to(-2,2), \quad (1,2)\to(-2,1).
+\]
+Matching $(-1+t_x,\ 1+t_y) = (0, 2)$ gives $(t_x, t_y) = (1, 1)$.
+
+Verification:
+\[
+(-1,2)\to(0,3), \quad (-2,2)\to(-1,3), \quad (-2,1)\to(-1,2). \checkmark
+\]
+
+The transformation is \textbf{rotation by $90°$ CCW, then translation by $(1,1)$}.
+
+\[
+M = \underbrace{\begin{bmatrix}1&0&1\\0&1&1\\0&0&1\end{bmatrix}}_{\text{Translation}}\underbrace{\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}}_{\text{Rotation }90°\text{ CCW}}= \begin{bmatrix} 0 & -1 & 1 \\ 1 & 0 & 1 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+
+\end{solution}
+
+\subsection{Example 7 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(-2,2), (-2,3), (-3,3), (-3,2)\}$. Identify the two transformations and their order and justify:
+
+\begin{solution}
+
+The quadrilateral is still a unit square, so no scaling. Try \textbf{reflection across the $y$-axis followed by a translation}.
+
+Reflection $(x,y)\to(-x, y)$:
+\[
+(1,1)\to(-1,1), \quad (2,1)\to(-2,1), \quad (2,2)\to(-2,2), \quad (1,2)\to(-1,2).
+\]
+Matching $(-1+t_x,\ 1+t_y) = (-2, 2)$ gives $(t_x, t_y) = (-1, 1)$.
+
+Verification:
+\[
+(-2,1)\to(-3,2), \quad (-2,2)\to(-3,3), \quad (-1,2)\to(-2,3). \checkmark
+\]
+
+The transformation is \textbf{reflection across the $y$-axis, then translation by $(-1, 1)$}.
+
+\[
+M = \underbrace{\begin{bmatrix}1&0&-1\\0&1&1\\0&0&1\end{bmatrix}}_{\text{Translation}}\underbrace{\begin{bmatrix}-1&0&0\\0&1&0\\0&0&1\end{bmatrix}}_{\text{Reflection}}= \begin{bmatrix} -1 & 0 & -1 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+
+\end{solution}
+
+\subsection{Example 8 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(4, 6), (7,6), (7,11), (4,11)\}$. Identify the two transformations and their order and justify:
+
+\begin{solution}
+
+The shape's width grows from $1$ to $3$ and its height grows from $1$ to $5$, so we first apply a \textbf{scaling} with $s_x = 3$, $s_y = 5$:
+\[
+(1,1)\to(3,5),\quad (2,1)\to(6,5),\quad (2,2)\to(6,10),\quad (1,2)\to(3,10).
+\]
+Comparing to $x'$, every point is offset by $(+1,+1)$, which is a \textbf{translation} by $(t_x, t_y) = (1,1)$.
+
+The transformation is \textbf{scaling by $(3,5)$, then translation by $(1,1)$}.
+\[
+M = \underbrace{\begin{bmatrix}1&0&1\\0&1&1\\0&0&1\end{bmatrix}}_{\text{Translation}}
+    \underbrace{\begin{bmatrix}3&0&0\\0&5&0\\0&0&1\end{bmatrix}}_{\text{Scaling}}
+  = \begin{bmatrix} 3 & 0 & 1 \\ 0 & 5 & 1 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+\end{solution}
+
+\subsection{Example 9 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(-5,3), (-5,6), (-10,6), (-10,3)\}$. Identify the two transformations and their order and justify:
+
+\begin{solution}
+
+First apply a \textbf{scaling} with $s_x = 3$, $s_y = 5$: $(x,y)\to(3x, 5y)$:
+\[
+(1,1)\to(3,5),\quad (2,1)\to(6,5),\quad (2,2)\to(6,10),\quad (1,2)\to(3,10).
+\]
+Then apply a \textbf{rotation by $90°$ CCW}: $(x,y)\to(-y, x)$:
+\[
+(3,5)\to(-5,3),\ (6,5)\to(-5,6),\ (6,10)\to(-10,6),\ (3,10)\to(-10,3),
+\]
+which matches $x'$ exactly.
+
+The transformation is \textbf{scaling by $(3,5)$, then rotation by $90°$ CCW}.
+\[
+M = \underbrace{\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}}_{\text{Rotation }90°\text{ CCW}}
+    \underbrace{\begin{bmatrix}3&0&0\\0&5&0\\0&0&1\end{bmatrix}}_{\text{Scaling}}
+  = \begin{bmatrix} 0 & -5 & 0 \\ 3 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+\end{solution}
+
+\subsection{Example 10 \mypoints{1.0}}
+$x = \{(1,1), (2,1), (2,2), (1,2)\}$ and $x' = \{(-6,4), (-11,5), (-12,8), (-7,7)\}$. Identify the two transformations and their order and justify:
+
+\begin{solution}
+
+First apply the same \textbf{shear} as in Example 5 with $sh_x = 3$, $sh_y = 5$: $(x,y)\to(x+3y,\ 5x+y)$:
+\[
+(1,1)\to(4,6),\quad (2,1)\to(5,11),\quad (2,2)\to(8,12),\quad (1,2)\to(7,7).
+\]
+Then apply a \textbf{rotation by $90°$ CCW}: $(x,y)\to(-y, x)$:
+\[
+(4,6)\to(-6,4),\ (5,11)\to(-11,5),\ (8,12)\to(-12,8),\ (7,7)\to(-7,7),
+\]
+which matches $x'$.
+
+The transformation is \textbf{shear by $(sh_x, sh_y) = (3,5)$, then rotation by $90°$ CCW}.
+\[
+M = \underbrace{\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}}_{\text{Rotation }90°\text{ CCW}}
+    \underbrace{\begin{bmatrix}1&3&0\\5&1&0\\0&0&1\end{bmatrix}}_{\text{Shear}}
+  = \begin{bmatrix} -5 & -1 & 0 \\ 1 & 3 & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\]
+
+\end{solution}
+
+\newpage 
+
+\section{Interview Question \mypoints{5.0}}
+
+Object detection is a technique which allows computers to identify and localize objects in images/videos. Let us consider that we have an object detection system that finds cars in a given image. The object detection system will propose some candidates for the object. You can see multiple candidates for the car in Figure \ref{interview} (left), and the final bounding box for the car in Figure \ref{interview} (right). Each bounding box has a score which measures the likelihood of finding a car. Given the set of bounding boxes with their locations and their scores, propose a method for generating just one bounding box per object. Use one of the algorithms that has been covered in the class or even this homework.
+
+\emph{Hint}: One metric for measuring whether different bounding boxes are in the same local ``neighborhood" is intersection over union (IoU), which is defined as follows:
+\begin{equation*}
+\text{IoU}(\text{box1}, \text{box2}) = \frac{\text{Area of intersection of box1 and box2}}{\text{Area of union of box1 and box2}}.
+\end{equation*}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Images/interview.pdf}
+\caption{(Left) The object detection system identifies many candidates for the location of the car. For each candidate, there is a score which measures how likely it is to find a car in that bounding box. You can see that there are multiple red boxes, where each box will have a score between 0-1. (Right) The final bounding box for the car.}
+\label{interview}
+\end{figure}
+
+\begin{solution}
+
+We apply \textbf{non-maximum suppression (NMS)} using IoU as the proximity metric, exactly the same idea as the local-maximum step of the Harris corner detector but using IoU instead of Euclidean distance.
+
+\textbf{Algorithm.}
+\begin{enumerate}
+    \item Discard every box whose score is below a confidence threshold $\tau$ (e.g.\ $\tau = 0.5$).
+    \item Sort the remaining boxes in descending order of score.
+    \item Initialize an empty list \texttt{kept}.
+    \item While the sorted list is non-empty:
+        \begin{enumerate}
+            \item Pop the highest-scoring box $b^\star$ and append it to \texttt{kept}.
+            \item For every remaining box $b$, compute $\text{IoU}(b^\star, b)$.
+            \item Remove $b$ from the list whenever $\text{IoU}(b^\star, b) \ge \rho$ (e.g.\ $\rho = 0.5$), since $b$ is in the same neighborhood as $b^\star$ but has a lower score.
+        \end{enumerate}
+    \item Return \texttt{kept} as the final set of bounding boxes (one per object).
+\end{enumerate}
+
+This is exactly analogous to the non-maximum suppression we implemented in Question~3 for Harris corners: in both cases we keep the highest-scoring detection in a local neighborhood and discard its weaker duplicates. Replacing $\ell_2$ distance with $1 - \text{IoU}$ adapts the same idea to bounding boxes.
+
+\end{solution}
+
+\end{document}

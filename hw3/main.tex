@@ -1,0 +1,717 @@
+\documentclass[answers]{exam}
+\renewcommand{\solutiontitle}{\noindent\textbf{}\par\noindent}
+
+\usepackage{fullpage} % Package to use full page
+\usepackage{parskip} % Package to tweak paragraph skipping
+\usepackage{tikz} % Package for drawing
+\usepackage{amsmath}
+\usepackage{blindtext}
+%\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multicol}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{nameref}
+\usepackage{minted}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newcommand{\mypoints}[1]{\textcolor{red}{(#1 points)}}
+\newcommand{\myinput}[1]{\textcolor{blue}{#1}}
+
+\title{\normalfont \normalsize
+\textsc{{Department of ECE, UCLA \\
+ECE 188: The Foundations of Computer Vision}}
+\date{\vspace{-12ex}}
+}
+\begin{document}
+\maketitle
+\rule{\linewidth}{0.8pt} \\[6pt]
+\noindent
+\large\textbf{\textsc{Instructor:}} Prof. Achuta Kadambi \hfill \large\textbf{\textsc{Name:}} \myinput{Don Le}\\
+\large\textbf{\textsc{TA:}} Alexander Vilesov \hfill
+\large\textbf{\textsc{UID:}} \myinput{YOUR UID HERE}
+\rule{\linewidth}{0.8pt} \\[6pt]
+
+\begin{center}
+{\textsc{Homework 3}}
+\end{center}
+% \vspace{2cm}
+
+
+\begin{table}[h]
+\centering
+\resizebox{0.8\textwidth}{!}{%
+\begin{tabular}{cccc}
+\hline
+\multicolumn{1}{c}{\textsc{Problem}} &
+\multicolumn{1}{c}{\textsc{Type}} &
+\multicolumn{1}{c}{\textsc{Topic}} & \multicolumn{1}{c}{\textsc{Max. Points}} \\  \hline \\
+ 1 & Analytical & Difference of Gaussians & 5 \\ [2mm]
+ 2 & Analytical & Keypoint Localization for SIFT &  10 \\ [2mm]
+ 3 & Coding & Image Stitching & 15 \\ [2mm]
+ 4 & Coding & Olympic Champion using Homography & 5 \\ [2mm]
+ 5 & Coding & Eight-Point Algorithm & 10 \\ [2mm]
+\hline
+\end{tabular}
+}
+\caption*{}
+\label{}
+\end{table}
+
+\newpage
+
+\section*{Motivation}
+
+In the previous homework and in lecture, we have seen how to extract useful features such as corners using the Harris corner detector and keypoints and feature descriptors using SIFT. These features can then be used to compute correspondences between multiple images, which are useful for a variety of tasks such as image stitching and 3D reconstruction. In this homework, we will focus on SIFT and some applications of correspondences. First, we will examine some analytical aspects of SIFT. We will then transition to various applications of correspondences in 2D: two applications of image stitching, which combines correspondences (extracted via SIFT + RANSAC or manually defined) and homographies. Finally, we will use correspondences and the eight-point algorithm to reconstruct 3D points given correspondences.
+
+The problem set consists of:
+\begin{itemize}
+    \item analytical questions to solidify the concepts covered in the class; and
+    \item coding questions to implement some of the algorithms described in class using Python.
+\end{itemize}
+
+\section*{Homework Layout}
+The homework consists of 5 problems in total, with subparts for each problem. There are 2 types of problems in this homework - analytical and coding. We encourage you to answer all the problems using the Overleaf document; however, handwritten solutions will also be accepted. The overleaf is here \url{https://www.overleaf.com/read/gbzjfchbcghr#7e21b1}. The code is here: \url{https://colab.research.google.com/drive/1VeBLGp1gfAlNwJ2pGb_jwJ4Q0P8T46pk?usp=sharing}
+
+\section*{Submission}
+
+Submission will be done via Gradescope. You will need to submit two things into ONE merged PDF: (1) this PDF with answers filled out (from Overleaf), (2) a PDF printout of your .ipynb file with all cells executed. You do not need to submit you .ipynb file separately.
+
+
+\newpage
+\section{Difference of Gaussians \mypoints{5.0}}
+In class, you were taught that the SIFT (scale-invariant feature transform) detector and descriptor uses Difference of Gaussians (DoG) as a computationally efficient approximation to Laplacian of Gaussians (LoG). In this question, you will derive that the Difference of Gaussians approximates the Laplacian of Gaussians. Let $G(x,y, \sigma) = \dfrac{1}{2\pi \sigma^2} e^{-\big(\dfrac{x^2+y^2}{2\sigma^2}\big)}$ be the 2D Gaussian.
+
+\subsection{Compute $\dfrac{\partial G(x,y,\sigma)}{\partial \sigma}$ \mypoints{1.0}}
+Write the expression for $\dfrac{\partial G(x,y,\sigma)}{\partial \sigma}$.
+
+\begin{solution}
+
+We have $G(x,y,\sigma) = \dfrac{1}{2\pi\sigma^2}e^{-\frac{x^2+y^2}{2\sigma^2}}$. Differentiating with respect to $\sigma$:
+
+\begin{align*}
+\frac{\partial G}{\partial \sigma}
+&= \frac{\partial}{\partial\sigma}\left[\frac{1}{2\pi\sigma^2}\right]e^{-\frac{x^2+y^2}{2\sigma^2}}
+ + \frac{1}{2\pi\sigma^2}\cdot\frac{\partial}{\partial\sigma}\left[e^{-\frac{x^2+y^2}{2\sigma^2}}\right] \\
+&= -\frac{1}{\pi\sigma^3}e^{-\frac{x^2+y^2}{2\sigma^2}}
+ + \frac{1}{2\pi\sigma^2}\cdot e^{-\frac{x^2+y^2}{2\sigma^2}}\cdot\frac{x^2+y^2}{\sigma^3}
+\end{align*}
+
+$$\boxed{\dfrac{\partial G(x,y,\sigma)}{\partial \sigma} = \frac{1}{2\pi\sigma^3}\left(\frac{x^2+y^2}{\sigma^2} - 2\right)e^{-\frac{x^2+y^2}{2\sigma^2}}}$$
+
+\end{solution}
+
+\subsection{Laplacian of a 2D Gaussian \mypoints{1.0}}
+Write the expression for the Laplacian of a 2D Gaussian, $L(x, y)$. \emph{Hint}: this expression was computed in Homework 2.
+
+\begin{solution}
+
+The Laplacian is $L = \nabla^2 G = \dfrac{\partial^2 G}{\partial x^2} + \dfrac{\partial^2 G}{\partial y^2}$. Computing each second partial:
+
+\begin{align*}
+\frac{\partial^2 G}{\partial x^2} &= \frac{1}{2\pi\sigma^4}\left(\frac{x^2}{\sigma^2}-1\right)e^{-\frac{x^2+y^2}{2\sigma^2}}, \quad
+\frac{\partial^2 G}{\partial y^2} = \frac{1}{2\pi\sigma^4}\left(\frac{y^2}{\sigma^2}-1\right)e^{-\frac{x^2+y^2}{2\sigma^2}}
+\end{align*}
+
+$$\boxed{L(x,y) = \nabla^2 G(x,y,\sigma) = \frac{1}{2\pi\sigma^4}\left(\frac{x^2+y^2}{\sigma^2}-2\right)e^{-\frac{x^2+y^2}{2\sigma^2}}}$$
+
+\end{solution}
+
+\subsection{Relationship of $\dfrac{\partial G(x,y,\sigma)}{\partial \sigma}$ to Laplacian of Gaussian \mypoints{1.0}}
+Using the expressions you obtained in the previous two parts, express $\dfrac{\partial G(x,y,\sigma)}{\partial \sigma}$ in terms of the Laplacian of Gaussian $L(x, y)$.
+\begin{solution}
+
+Comparing the results from parts 1.1 and 1.2:
+$$\frac{\partial G}{\partial \sigma} = \frac{1}{2\pi\sigma^3}\left(\frac{x^2+y^2}{\sigma^2}-2\right)e^{-\frac{x^2+y^2}{2\sigma^2}} = \sigma\cdot\frac{1}{2\pi\sigma^4}\left(\frac{x^2+y^2}{\sigma^2}-2\right)e^{-\frac{x^2+y^2}{2\sigma^2}}$$
+
+$$\boxed{\frac{\partial G(x,y,\sigma)}{\partial \sigma} = \sigma\,L(x,y)}$$
+
+\end{solution}
+
+\subsection{Approximating $\dfrac{\partial G(x,y,\sigma)}{\partial \sigma}$ \mypoints{1.0}}
+Write an expression approximating $\dfrac{\partial G(x,y,\sigma)}{\partial \sigma}$ in terms of $G(x,y,k\sigma)$ and $G(x,y,\sigma)$ for $k \approx 1$.
+\begin{solution}
+
+Using a finite-difference approximation of the derivative with step size $(k-1)\sigma$:
+$$\frac{\partial G(x,y,\sigma)}{\partial \sigma} \approx \frac{G(x,y,k\sigma) - G(x,y,\sigma)}{k\sigma - \sigma} = \frac{G(x,y,k\sigma)-G(x,y,\sigma)}{(k-1)\sigma}$$
+
+$$\boxed{\frac{\partial G(x,y,\sigma)}{\partial \sigma} \approx \frac{G(x,y,k\sigma)-G(x,y,\sigma)}{(k-1)\sigma}}$$
+
+\end{solution}
+
+\subsection{Approximating Laplacian of Gaussian Using Difference of Gaussians \mypoints{1.0}}
+Write an expression approximating the Laplacian of Gaussian, $L(x, y)$, in terms of the Difference of Gaussians, $D(x,y,\sigma)=G(x,y,k\sigma)-G(x,y,\sigma)$, for $k \approx 1$.
+\begin{solution}
+
+Combining parts 1.3 and 1.4: $\dfrac{\partial G}{\partial\sigma} = \sigma L$ and $\dfrac{\partial G}{\partial\sigma} \approx \dfrac{D(x,y,\sigma)}{(k-1)\sigma}$. Therefore:
+$$\sigma L(x,y) \approx \frac{D(x,y,\sigma)}{(k-1)\sigma} \implies L(x,y) \approx \frac{D(x,y,\sigma)}{(k-1)\sigma^2}$$
+
+$$\boxed{L(x,y) \approx \frac{G(x,y,k\sigma)-G(x,y,\sigma)}{(k-1)\sigma^2} = \frac{D(x,y,\sigma)}{(k-1)\sigma^2}}$$
+
+Thus the Difference of Gaussians $D(x,y,\sigma)$ approximates the scale-normalized Laplacian $(k-1)\sigma^2 L(x,y)$.
+
+\end{solution}
+
+\newpage
+\section{Keypoint Localization for SIFT \mypoints{10.0}}
+In class, you were taught that SIFT first finds the extrema of the Difference of Gaussians (DoG) and then localizes the keypoints using a Taylor series approximation of the DoG. In this question, you will derive the keypoint localization formula and explain why it is used in SIFT. Let $f(\mathbf{x})$ be the Difference of Gaussians, where $\mathbf{x} = (x, y, \sigma)$ represents the location and scale.
+
+\subsection{Taylor Series Approximation for DoG \mypoints{1.0}}
+Write the second order Taylor series approximation of $f(\mathbf{x} + \Delta \mathbf{x})$ centered around $f(\mathbf{x})$. You do not need to compute the derivatives.
+\begin{solution}
+
+The second-order Taylor expansion of $f(\mathbf{x}+\Delta\mathbf{x})$ around $\mathbf{x}$ is:
+$$\boxed{f(\mathbf{x}+\Delta\mathbf{x}) \approx f(\mathbf{x}) + \frac{\partial f}{\partial \mathbf{x}}^\top \Delta\mathbf{x} + \frac{1}{2}\Delta\mathbf{x}^\top \frac{\partial^2 f}{\partial \mathbf{x}^2} \Delta\mathbf{x}}$$
+where $\dfrac{\partial f}{\partial \mathbf{x}} \in \mathbb{R}^3$ is the gradient and $\dfrac{\partial^2 f}{\partial \mathbf{x}^2} \in \mathbb{R}^{3\times 3}$ is the Hessian of $f$ evaluated at $\mathbf{x}$.
+
+\end{solution}
+
+\subsection{Derivative of Taylor Series Approximation \mypoints{1.0}}
+Using the Taylor series approximation of $f(\mathbf{x} + \Delta \mathbf{x})$, write the expression for $\dfrac{\partial f(\mathbf{x} + \Delta \mathbf{x})}{\partial \Delta \mathbf{x}}$.
+\begin{solution}
+
+Differentiating the Taylor approximation with respect to $\Delta\mathbf{x}$:
+$$\boxed{\frac{\partial f(\mathbf{x}+\Delta\mathbf{x})}{\partial \Delta\mathbf{x}} \approx \frac{\partial f}{\partial \mathbf{x}} + \frac{\partial^2 f}{\partial \mathbf{x}^2}\,\Delta\mathbf{x}}$$
+
+\end{solution}
+
+\subsection{Extrema of Taylor Series Approximation \mypoints{1.0}}
+Using the results from the previous part, write the expression for the extrema $\Delta \mathbf{x}$ of the Taylor series approximation.
+\begin{solution}
+
+Setting the derivative to zero and solving for $\Delta\mathbf{x}$:
+$$\frac{\partial f}{\partial \mathbf{x}} + \frac{\partial^2 f}{\partial \mathbf{x}^2}\,\Delta\mathbf{x} = \mathbf{0}$$
+$$\boxed{\Delta\mathbf{x}^* = -\left(\frac{\partial^2 f}{\partial \mathbf{x}^2}\right)^{-1}\frac{\partial f}{\partial \mathbf{x}}}$$
+
+This is a minimum (or maximum) of the Taylor approximation when the Hessian is positive (or negative) definite.
+
+\end{solution}
+
+\subsection{Keypoint Localization \mypoints{1.0}}
+\label{keypoint_loc}
+Given a keypoint $\mathbf{x} = (x, y, \sigma)$ obtained via the scale-space extrema step of SIFT (lecture 7 slide 40), what is the new keypoint obtained via the Taylor series approximation? Write the expression for the new keypoint.
+\begin{solution}
+
+The new (refined) keypoint is obtained by shifting the original keypoint by $\Delta\mathbf{x}^*$:
+$$\boxed{\hat{\mathbf{x}} = \mathbf{x} + \Delta\mathbf{x}^* = \mathbf{x} - \left(\frac{\partial^2 f}{\partial \mathbf{x}^2}\right)^{-1}\frac{\partial f}{\partial \mathbf{x}}}$$
+where all derivatives are evaluated at $\mathbf{x}$.
+
+\end{solution}
+
+\subsection{Purpose of Keypoint Localization \mypoints{3.0}}
+What is the purpose of the keypoint localization step in SIFT? Please explain.
+\begin{solution}
+
+The scale-space extrema detection step in SIFT only finds candidate keypoints at discrete pixel and scale locations on a sampled DoG pyramid. Because the true extremum of the continuous DoG function generally does not coincide exactly with a discrete sample, the detected pixel location and scale can be off by up to half a grid spacing.
+
+The keypoint localization step refines each candidate by fitting a local quadratic (second-order Taylor expansion) to the DoG around the candidate and analytically computing its sub-pixel, sub-scale extremum $\hat{\mathbf{x}} = \mathbf{x} + \Delta\mathbf{x}^*$. This gives a more accurate estimate of where the true extremum lies, which leads to more precise keypoint positions and scales. More accurate keypoints in turn produce better feature matches and more robust descriptors, ultimately improving the performance of SIFT for tasks such as image stitching and object recognition.
+
+In addition, if the DoG value at the refined location $|f(\hat{\mathbf{x}})|$ is below a threshold, the keypoint is discarded as having low contrast (unstable). This filtering step also relies on the localization offset $\Delta\mathbf{x}^*$, so the localization procedure serves a dual purpose: improving accuracy and removing spurious low-contrast responses.
+
+\end{solution}
+
+\subsection{Inaccuracy of Original Keypoint \mypoints{3.0}}
+Assume that the new keypoint from part \ref{keypoint_loc} is closer to a different pixel than it is to the original keypoint $\mathbf{x}$. Then, the original keypoint was not completely accurate. Propose a method to obtain a more accurate estimate of the keypoint. \emph{Note:} A similar method can be applied if the scale of the keypoint is inaccurate (i.e. the keypoint's scale is closer to the scale of a different Gaussian kernel used in computing the Difference of Gaussians).
+\begin{solution}
+
+If the offset $\Delta\mathbf{x}^*$ is large enough that $\hat{\mathbf{x}} = \mathbf{x} + \Delta\mathbf{x}^*$ is closer to a neighboring pixel (or scale level) than to $\mathbf{x}$, it means the local quadratic approximation was built around the wrong discrete sample. In that case, we should \textbf{move the expansion point to the neighboring pixel/scale} and repeat the localization:
+
+\begin{enumerate}
+    \item Compute $\Delta\mathbf{x}^* = -H^{-1}\mathbf{g}$ (where $H$ is the Hessian and $\mathbf{g}$ is the gradient of $f$ at the current $\mathbf{x}$).
+    \item If $|\Delta\mathbf{x}^*|_\infty > 0.5$ in any coordinate, set $\mathbf{x} \leftarrow \mathbf{x} + \mathrm{round}(\Delta\mathbf{x}^*)$ (i.e.~shift to the nearest neighboring sample).
+    \item Re-evaluate $H$ and $\mathbf{g}$ at the new $\mathbf{x}$ and compute a new $\Delta\mathbf{x}^*$.
+    \item Repeat until $|\Delta\mathbf{x}^*|_\infty \leq 0.5$ in all coordinates (the expansion is now centered at the correct sample) or until a maximum number of iterations is reached (at which point the keypoint is discarded).
+\end{enumerate}
+
+This iterative re-centering procedure (used in Lowe's original SIFT implementation with up to 5 iterations) ensures that the Taylor expansion is always built at the sample nearest to the true continuous extremum, giving a more accurate final estimate $\hat{\mathbf{x}} = \mathbf{x} + \Delta\mathbf{x}^*$.
+
+\end{solution}
+
+\newpage
+
+\section{Image Stitching \mypoints{15.0}}
+In this question, you will be implementing the image stitching pipeline used to create image panoramas. This pipeline combines SIFT, RANSAC, and homographies to find the homography between a pair of images. After finding the homography between the pair of images, you can use it to stitch the two images together.
+
+\emph{Note:} For extracting SIFT keypoints and features, you should install OpenCV version 4.5.1.48, which can be installed either by running the top cell of the Jupyter notebook or by using the following command:
+\begin{minted}{python}
+pip install opencv-contrib-python==4.5.1.48
+\end{minted}
+
+\subsection{Obtaining SIFT Keypoints and Descriptors \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will write a function to obtain SIFT keypoints and descriptors for an image. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def run_sift(image, num_features):
+    gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+    sift = cv2.SIFT_create(nfeatures=num_features)
+    kp, des = sift.detectAndCompute(gray, None)
+    return kp, des
+\end{minted}
+\end{solution}
+
+\subsection{Finding Initial Correspondences \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will write a function to obtain an initial set of correspondences by matching SIFT descriptors. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small, breaklines]{python}
+def find_sift_correspondences(kp1, des1, kp2, des2, ratio):
+    des1 = des1.astype(float)
+    des2 = des2.astype(float)
+    # Pairwise squared Euclidean distances via (a-b)^2 = a^2 - 2ab + b^2
+    d1_sq = np.sum(des1 ** 2, axis=1)[:, None]   # (N, 1)
+    d2_sq = np.sum(des2 ** 2, axis=1)[None, :]   # (1, M)
+    dists = np.sqrt(np.maximum(d1_sq + d2_sq - 2 * (des1 @ des2.T), 0))  # (N, M)
+
+    nearest_idx = np.argmin(dists, axis=1)
+    d_nearest = dists[np.arange(len(kp1)), nearest_idx]
+    dists_copy = dists.copy()
+    dists_copy[np.arange(len(kp1)), nearest_idx] = np.inf
+    d_second = np.min(dists_copy, axis=1)
+
+    correspondences = []
+    for i in range(len(kp1)):
+        if d_nearest[i] < ratio * d_second[i]:
+            correspondences.append((kp1[i].pt, kp2[nearest_idx[i]].pt))
+    return correspondences
+\end{minted}
+\end{solution}
+
+\subsection{Visualizing Initial Correspondences \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will visualize the initial correspondences obtained by matching SIFT descriptors. Copy the saved image from the Jupyter notebook here.
+
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Data/Solutions/question_3_3.pdf}
+    \caption{Initial SIFT correspondences between the two tower images.}
+\end{figure}
+\end{solution}
+
+\subsection{Computing Homography Using DLT \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will start implementing the RANSAC loop in parts. Write a function to compute a homography between two images given a set of correspondences using direct linear transform (DLT). Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def compute_homography(correspondences):
+    A = []
+    for (p1, p2) in correspondences:
+        x,  y  = float(p1[0]), float(p1[1])
+        xp, yp = float(p2[0]), float(p2[1])
+        A.append([-x, -y, -1,  0,  0,  0, xp*x, xp*y, xp])
+        A.append([ 0,  0,  0, -x, -y, -1, yp*x, yp*y, yp])
+    A = np.array(A)
+    _, _, Vt = np.linalg.svd(A)
+    H = Vt[-1].reshape(3, 3)
+    return H
+\end{minted}
+\end{solution}
+
+\subsection{Applying a Homography \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will write a function that applies a homography to warp a set of 2D points. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def apply_homography(points, homography):
+    pts = np.array(points, dtype=float)               # (N, 2)
+    pts_h = np.hstack([pts, np.ones((len(pts), 1))])  # (N, 3)
+    warped_h = (homography @ pts_h.T).T               # (N, 3)
+    warped = warped_h[:, :2] / warped_h[:, 2:3]       # (N, 2)
+    return warped
+\end{minted}
+\end{solution}
+
+\subsection{Computing Inliers \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will write a function that computes the inlier correspondences given a homography, a list of possible correspondences, and a distance threshold. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def compute_inliers(homography, correspondences, threshold):
+    pts1 = np.array([list(c[0]) for c in correspondences], dtype=float)
+    pts2 = np.array([list(c[1]) for c in correspondences], dtype=float)
+    warped = apply_homography(pts1, homography)
+    dists = np.linalg.norm(warped - pts2, axis=1)
+    inliers  = [c for c, d in zip(correspondences, dists) if d < threshold]
+    outliers = [c for c, d in zip(correspondences, dists) if d >= threshold]
+    return inliers, outliers
+\end{minted}
+\end{solution}
+
+\subsection{RANSAC Loop \mypoints{2.0}}
+(See the Jupyter notebook). In this sub-part, you will write a function that implements the RANSAC loop to compute a homography matrix and its inlier and outlier correspondences. This part uses some of the earlier parts such as computing a homography and inliers. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def ransac(correspondences, num_iterations, num_sampled_points, threshold):
+    best_H, best_inliers, best_outliers = None, [], correspondences
+    for _ in range(num_iterations):
+        sample = random.sample(correspondences, num_sampled_points)
+        H = compute_homography(sample)
+        inliers, outliers = compute_inliers(H, correspondences, threshold)
+        if len(inliers) > len(best_inliers):
+            best_H, best_inliers, best_outliers = H, inliers, outliers
+    return best_H, best_inliers, best_outliers
+\end{minted}
+\end{solution}
+
+\subsection{Visualizing RANSAC Inliers and Outliers \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will visualize the inlier and outlier correspondences obtained from running the RANSAC loop on the initial correspondences obtained from matching SIFT features. Copy the saved images from the Jupyter notebook here.
+
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{\linewidth}
+        \centering
+        \includegraphics[width=1.0\linewidth]{Data/Solutions/question_3_8_inliers.pdf}
+        \caption{RANSAC inlier correspondences (green).}
+    \end{subfigure}
+    \vspace{0.5em}
+    \begin{subfigure}[b]{\linewidth}
+        \centering
+        \includegraphics[width=1.0\linewidth]{Data/Solutions/question_3_8_outliers.pdf}
+        \caption{RANSAC outlier correspondences (red).}
+    \end{subfigure}
+\end{figure}
+\end{solution}
+
+\subsection{Bilinear Interpolation \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will start implementing the actual image stitching in parts. As the image stitching relies on inverse warping and hence, interpolation, write a function that implements bilinear interpolation. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def interpolate(image, loc):
+    x, y = loc[0], loc[1]
+    x0 = int(np.floor(x))
+    y0 = int(np.floor(y))
+    dx = x - x0
+    dy = y - y0
+    h, w = image.shape[:2]
+    x0c = np.clip(x0,     0, w - 1)
+    x1c = np.clip(x0 + 1, 0, w - 1)
+    y0c = np.clip(y0,     0, h - 1)
+    y1c = np.clip(y0 + 1, 0, h - 1)
+    val = (image[y0c, x0c].astype(float) * (1 - dx) * (1 - dy) +
+           image[y0c, x1c].astype(float) *      dx  * (1 - dy) +
+           image[y1c, x0c].astype(float) * (1 - dx) *      dy  +
+           image[y1c, x1c].astype(float) *      dx  *      dy)
+    return val
+\end{minted}
+\end{solution}
+
+\subsection{Image Stitching Given Homography \mypoints{2.0}}
+(See the Jupyter notebook). In this sub-part, you will  write a function to implement the actual image stitching using inverse warping given two images and the homography between them. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\footnotesize, breaklines]{python}
+def stitch_image_given_H(image1, image2, homography):
+    h1, w1 = image1.shape[:2]
+    h2, w2 = image2.shape[:2]
+    out_h, out_w = h1, w1 + w2
+
+    cols, rows = np.meshgrid(np.arange(out_w), np.arange(out_h))
+    cols_f, rows_f = cols.ravel(), rows.ravel()
+    pts = np.stack([cols_f, rows_f, np.ones(out_h * out_w)])  # (3, N)
+
+    pts2 = homography @ pts
+    x2 = pts2[0] / pts2[2]
+    y2 = pts2[1] / pts2[2]
+
+    in_img1 = (cols_f < w1) & (rows_f < h1)
+    in_img2 = (x2 >= 0) & (x2 <= w2 - 1) & (y2 >= 0) & (y2 <= h2 - 1)
+
+    output = np.zeros((out_h, out_w, image1.shape[2]), dtype=float)
+
+    if np.any(in_img2):
+        x2v, y2v = x2[in_img2], y2[in_img2]
+        x0 = np.clip(np.floor(x2v).astype(int), 0, w2 - 1)
+        y0 = np.clip(np.floor(y2v).astype(int), 0, h2 - 1)
+        x1_ = np.clip(x0 + 1, 0, w2 - 1)
+        y1_ = np.clip(y0 + 1, 0, h2 - 1)
+        dx = (x2v - np.floor(x2v))[:, None]
+        dy = (y2v - np.floor(y2v))[:, None]
+        val2 = (image2[y0, x0]  * (1 - dx) * (1 - dy) +
+                image2[y0, x1_] *      dx  * (1 - dy) +
+                image2[y1_, x0] * (1 - dx) *      dy  +
+                image2[y1_, x1_]*      dx  *      dy)
+        output[rows_f[in_img2], cols_f[in_img2]] = val2
+
+    only1 = in_img1 & ~in_img2
+    output[rows_f[only1], cols_f[only1]] = image1[rows_f[only1], cols_f[only1]].astype(float)
+
+    both = in_img1 & in_img2
+    output[rows_f[both], cols_f[both]] = (
+        output[rows_f[both], cols_f[both]] +
+        image1[rows_f[both], cols_f[both]].astype(float)
+    ) / 2
+
+    return output.astype(np.uint8)
+\end{minted}
+\end{solution}
+
+\subsection{Image Stitching: Putting It All Together \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will put everything together and write a function that implements the whole image stitching pipeline. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def stitch_image(image1, image2, num_features, sift_ratio, ransac_iter,
+                 ransac_sampled_points, inlier_threshold, use_ransac=True):
+    kp1, des1 = run_sift(image1, num_features)
+    kp2, des2 = run_sift(image2, num_features)
+    correspondences = find_sift_correspondences(kp1, des1, kp2, des2, sift_ratio)
+    if use_ransac:
+        _, inliers, _ = ransac(correspondences, ransac_iter,
+                               ransac_sampled_points, inlier_threshold)
+        H = compute_homography(inliers)
+    else:
+        H = compute_homography(correspondences)
+    return stitch_image_given_H(image1, image2, H)
+\end{minted}
+\end{solution}
+
+\subsection{Visualizing the Stitched Image \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will visualize the stitched image. Copy the saved image from the Jupyter notebook here.
+
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Data/Solutions/question_3_12.pdf}
+    \caption{Stitched panorama using SIFT + RANSAC homography.}
+\end{figure}
+\end{solution}
+
+\subsection{Visualizing the Stitched Image Without RANSAC \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will visualize the stitched image if you do not use RANSAC. The result here should look much worse than the previous stitched image that uses RANSAC. Copy the saved image from the Jupyter notebook here.
+
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Data/Solutions/question_3_13.pdf}
+    \caption{Stitched panorama without RANSAC — outlier correspondences corrupt the homography.}
+\end{figure}
+\end{solution}
+
+\newpage
+\section{Olympic Champion using Homography \mypoints{5.0}}
+
+In this question you will make yourself an Olympic swimming champion using homography.
+
+You are given the following image from Olympics 2012, where Gyurta is the new world champion.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/pool-vfx.jpg}
+\end{figure}
+
+You are supposed to use homography and make yourself the new world champion.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Images/question_4.png}
+\end{figure}
+
+To make yourself the world champion, you will need two images: (1) the Olympic pool, which is given to you and (2) an image with your name and flag besides it. We will provide you with 4 points on the pool image, which will be the corresponding points for the 4 corners of the image (top left, top right, bottom left, bottom right). Using these corresponding points, you will construct the homography matrix and stitch your name on the Olympic record. To get an image with your name and flag, you can use any method of your choice. We used Keynote + Screenshot (for Mac).
+
+\subsection{Correspondence \mypoints{1.0}}
+(See the Jupyter notebook).
+Copy the correspondence list from the Jupyter notebook here.
+\begin{solution}
+The four pool-image points $(A, B, C, D)$ correspond to the four corners of the name+flag image (top-left, bottom-left, top-right, bottom-right of the $400\times120$ image):
+\begin{minted}[fontsize=\small]{python}
+# Corners of name_image.png (400x120)
+A_1 = [0, 0]    # top-left
+B_1 = [0, 119]  # bottom-left
+C_1 = [399, 0]  # top-right
+D_1 = [399, 119] # bottom-right
+
+correspondence = [
+    ([334, 158], A_1),
+    ([340, 190], B_1),
+    ([528, 157], C_1),
+    ([545, 187], D_1),
+]
+\end{minted}
+\end{solution}
+
+\subsection{Stitching \mypoints{1.0}}
+(See the Jupyter notebook).
+In the previous question, you stitched two images side-by-side. In this sub-part, you will stitch one image inside the other. Make sure that your code is within the bounding box.
+\textit{Hint}: You will need to use code from the previous question and delete/modify a few lines from it.
+\begin{solution}
+\begin{minted}[fontsize=\footnotesize, breaklines]{python}
+def stitch_image_given_H_new(pool_image, name_flag_image, homography):
+    h,  w  = pool_image.shape[:2]
+    h2, w2 = name_flag_image.shape[:2]
+
+    cols, rows = np.meshgrid(np.arange(w), np.arange(h))
+    cols_f, rows_f = cols.ravel(), rows.ravel()
+    pts = np.stack([cols_f, rows_f, np.ones(h * w)])  # (3, N)
+
+    pts2 = homography @ pts
+    x2 = pts2[0] / pts2[2]
+    y2 = pts2[1] / pts2[2]
+
+    in_name = (x2 >= 0) & (x2 <= w2 - 1) & (y2 >= 0) & (y2 <= h2 - 1)
+
+    output = pool_image.astype(float).copy()
+
+    if np.any(in_name):
+        x2v, y2v = x2[in_name], y2[in_name]
+        x0 = np.clip(np.floor(x2v).astype(int), 0, w2 - 1)
+        y0 = np.clip(np.floor(y2v).astype(int), 0, h2 - 1)
+        x1_ = np.clip(x0 + 1, 0, w2 - 1)
+        y1_ = np.clip(y0 + 1, 0, h2 - 1)
+        dx = (x2v - np.floor(x2v))[:, None]
+        dy = (y2v - np.floor(y2v))[:, None]
+        val = (name_flag_image[y0, x0]  * (1 - dx) * (1 - dy) +
+               name_flag_image[y0, x1_] *      dx  * (1 - dy) +
+               name_flag_image[y1_, x0] * (1 - dx) *      dy  +
+               name_flag_image[y1_, x1_]*      dx  *      dy)
+        output[rows_f[in_name], cols_f[in_name]] = val
+
+    return output.astype(np.uint8)
+\end{minted}
+\end{solution}
+
+\subsection{Visualize \mypoints{3.0}}
+(See the Jupyter notebook.)
+Display the final image with you as the world champion.
+
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Data/Solutions/question_4.png}
+    \caption{Don Le as the new Olympic champion, stitched via homography.}
+\end{figure}
+\end{solution}
+
+\newpage
+\section{Eight-Point Algorithm \mypoints{10.0}}
+
+In this question, you will implement the eight-point algorithm to reconstruct 3D points associated with 2D correspondences of an image pair.
+
+\subsection{Compute the Essential Matrix \mypoints{2.0}}
+(See the Jupyter notebook). In this sub-part, you will compute the essential matrix using the eight-point algorithm. Make sure that your code is within the bounding box.
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def compute_essential_matrix(correspondences):
+    A = []
+    for (p1, p2) in correspondences:
+        x1, y1 = float(p1[0]), float(p1[1])
+        x2, y2 = float(p2[0]), float(p2[1])
+        A.append([x2*x1, x2*y1, x2, y2*x1, y2*y1, y2, x1, y1, 1.0])
+    A = np.array(A)
+    _, _, Vt = np.linalg.svd(A)
+    E = Vt[-1].reshape(3, 3)
+    # Enforce rank 2: zero out the smallest singular value
+    U, S, Vt = np.linalg.svd(E)
+    S[2] = 0.0
+    E = U @ np.diag(S) @ Vt
+    return E
+\end{minted}
+\end{solution}
+
+\subsection{Compute the Translation and Rotation \mypoints{2.0}}
+(See the Jupyter notebook). In this sub-part, you will compute the translation and rotation between the two images' cameras given the essential matrix. Make sure that your code is within the bounding box.
+\begin{solution}
+\begin{minted}[fontsize=\small, breaklines]{python}
+def compute_translation_rotation(essential_matrix):
+    W = np.array([[0., -1., 0.],
+                  [1.,  0., 0.],
+                  [0.,  0., 1.]])
+    M = np.array([[0., -1., 0.],
+                  [1.,  0., 0.],
+                  [0.,  0., 0.]])
+
+    U, S, Vt = np.linalg.svd(essential_matrix)
+
+    if np.linalg.det(U) < 0:
+        U = -U
+    if np.linalg.det(Vt) < 0:
+        Vt = -Vt
+
+    # T_hat is the skew-symmetric cross-product matrix of T
+    t_hat = U @ M @ U.T
+    # Extract T from t_hat: [[0,-Tz,Ty],[Tz,0,-Tx],[-Ty,Tx,0]]
+    T = np.array([t_hat[2, 1], t_hat[0, 2], t_hat[1, 0]])
+    # R = U * W^T * V^T (W transposed per corrected lecture formula)
+    R = U @ W.T @ Vt
+
+    return T, R, t_hat
+\end{minted}
+\end{solution}
+
+\subsection{Sanity Check Translation and Rotation \mypoints{3.0}}
+(See the Jupyter notebook). In this sub-part, you will perform some sanity-checks on the translation and rotation obtained previously. Copy the output from the Jupyter notebook here.
+\begin{solution}
+The cell output confirms that $\hat{T}$ is skew-symmetric ($\hat{T}^\top = -\hat{T}$) and $R$ is orthogonal ($R^\top = R^{-1}$):
+\begin{verbatim}
+Translation vector:  [-0.97675852 -0.02622721  0.21273206]
+Rotation matrix:
+ [[ 0.96765823 -0.01752971  0.25165504]
+ [ 0.01634127  0.99984327  0.00681171]
+ [-0.251735   -0.00247905  0.96779303]]
+T_hat:
+ [[ 0.         -0.21273206 -0.02622721]
+ [ 0.21273206  0.          0.97675852]
+ [ 0.02622721 -0.97675852  0.        ]]
+R^T:
+ [[ 0.96765823  0.01634127 -0.251735  ]
+ [-0.01752971  0.99984327 -0.00247905]
+ [ 0.25165504  0.00681171  0.96779303]]
+R^-1:
+ [[ 0.96765823  0.01634127 -0.251735  ]
+ [-0.01752971  0.99984327 -0.00247905]
+ [ 0.25165504  0.00681171  0.96779303]]
+\end{verbatim}
+$R^\top = R^{-1}$ confirms orthogonality. $\hat{T}^\top = -\hat{T}$ confirms $\hat{T}$ is skew-symmetric.
+\end{solution}
+
+\subsection{Compute Depths \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will compute the depths of the 3D points corresponding to the given 2D correspondences. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def compute_depths(correspondences, translation, rotation):
+    depths = []
+    for (p1, p2) in correspondences:
+        x1 = np.array([float(p1[0]), float(p1[1]), 1.0])
+        x2 = np.array([float(p2[0]), float(p2[1]), 1.0])
+        # lambda2*x2 - lambda1*R*x1 = T  =>  A*[l1,l2]^T = T
+        A = np.stack([-rotation @ x1, x2], axis=1)  # (3, 2)
+        lam, _, _, _ = np.linalg.lstsq(A, translation, rcond=None)
+        depths.append(lam)
+    return depths
+\end{minted}
+\end{solution}
+
+\subsection{Reconstruct 3D Points \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will reconstruct the 3D points given the 2D correspondences and the associated depths. Make sure that your code is within the bounding box.
+
+\begin{solution}
+\begin{minted}[fontsize=\small]{python}
+def reconstruct_3d(correspondences, depths):
+    corr_3d = []
+    for (p1, p2), (lam1, lam2) in zip(correspondences, depths):
+        X1 = lam1 * np.array([float(p1[0]), float(p1[1]), 1.0])
+        X2 = lam2 * np.array([float(p2[0]), float(p2[1]), 1.0])
+        corr_3d.append((X1, X2))
+    return corr_3d
+\end{minted}
+\end{solution}
+
+\subsection{Check the 3D Points \mypoints{1.0}}
+(See the Jupyter notebook). In this sub-part, you will check the reconstructed 3D points from the first image by reprojecting them into the second image. Copy the output from the Jupyter notebook here.
+\begin{solution}
+The mean relative reprojection error is:
+\begin{verbatim}
+0.02655094268206402
+\end{verbatim}
+This is approximately $2.66\%$, which is within the expected range of a few percent, confirming that the reconstruction is consistent with the input 2D correspondences.
+\end{solution}
+
+\end{document}

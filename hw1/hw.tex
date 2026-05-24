@@ -1,0 +1,528 @@
+\documentclass[answers]{exam}
+\renewcommand{\solutiontitle}{\noindent\textbf{}\par\noindent}
+
+\usepackage{fullpage} % Package to use full page
+\usepackage{parskip} % Package to tweak paragraph skipping
+\usepackage{tikz} % Package for drawing
+\usepackage{amsmath}
+\usepackage{blindtext}
+%\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multicol}
+% \usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{nameref}
+\usepackage{minted}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newcommand{\mypoints}[1]{\textcolor{red}{(#1 points)}}
+\newcommand{\achuta}[1]{\textcolor{magenta}{Achuta: #1}}
+\newcommand{\myinput}[1]{\textcolor{blue}{#1}}
+
+
+\title{\normalfont \normalsize
+\textsc{{Department of Electrical and Computer Engineering, UCLA \\
+EC ENGR 149: The Foundations of Computer Vision}}
+\date{\vspace{-12ex}}
+}
+\begin{document}
+\maketitle
+\rule{\linewidth}{0.8pt} \\[6pt] 
+\noindent
+\large\textbf{\textsc{Instructor:}} Prof. Achuta Kadambi \hfill \large\textbf{\textsc{Name:}} \myinput{Don D. Le}\\
+\large\textbf{\textsc{TA:}} Alexander Vilesov \hfill 
+\large\textbf{\textsc{UID:}} \myinput{706752206}
+\rule{\linewidth}{0.8pt} \\[6pt] 
+
+\begin{center}
+{\textsc{Homework 1}} 
+\end{center}
+% \vspace{2cm}
+
+
+\begin{table}[h]
+\centering
+\resizebox{0.8\textwidth}{!}{%
+\begin{tabular}{cccc}
+\hline
+\multicolumn{1}{c}{\textsc{Problem}} &
+\multicolumn{1}{c}{\textsc{Type}} &
+\multicolumn{1}{c}{\textsc{Topic}} & \multicolumn{1}{c}{\textsc{Max. Points}} \\  \hline \\ 
+ \ref{Signal Processing 101} & Analytical & LSI Systems &  10 \\ [2mm]
+  2 & Coding & 2D-Convolution &  5 \\ [2mm]
+  3 & Coding & Image Blurring and Denoising &  15 \\ [2mm]
+ 4 & Coding & Image Gradients &  5 \\ [2mm]
+ 5 & Analytical + Coding & Image Filtering &  15 \\  [2mm]
+ 6 & Analytical & Interview Question (Bonus) &  10 \\
+ [2mm]
+    \hline
+\end{tabular}
+}
+\caption*{}
+\label{}
+\end{table}
+\section*{Motivation}
+
+The long-term goal of our field is to teach robots how to see. The pedagogy of this class (and others at peer schools) is to take a \emph{bottom-up} approach to the vision problem. To teach machines how to see, we must first learn how to represent images (lecture 2), clean images (lecture 3), and mine images for features of interest (edges are introduced in lecture 4 and will thereafter be a recurring theme). This is an evolution in turning the  matrix of pixels (an unstructured form of ``big data") into something with structure that we can manipulate.
+
+The problem set consists of: 
+\begin{itemize}
+    \item analytical questions to solidify the concepts covered in the class, and
+    \item coding questions to provide a basic exposure to image processing using Python.
+\end{itemize}
+
+\emph{You will explore various applications of convolution such as image blurring, denoising, filtering and edge detection. These are fundamental concepts with applications in many computer vision and machine learning applications. You will also be given a computer vision job interview question based on the lecture.}
+
+\section*{Homework Layout}
+The homework consists of 6 problems in total, with subparts for each problem. There are 2 types of problems in this homework - analytical and coding. All the problems need to be answered in the Overleaf document here: \url{https://www.overleaf.com/read/xjtsrkdfwvpj#1eb954}. Make a copy of the Overleaf project, and fill in your answers for the questions in the solution boxes provided. 
+
+For the analytical questions you will be directly writing their answers in the space provided below the questions. For the coding problems you need to use the Jupyter notebook provided here: \url{https://colab.research.google.com/drive/1H2JsMNbndIIr0zjyDZavVounnepclXPh?usp=sharing} (see the Jupyter notebook for each sub-part which involves coding). After writing your code in the Jupyter notebook you need to copy paste the same code in the space provided below that question on Overleaf. For instance, for Question 2 you have to write a function `conv2D` in the Jupyter notebook (and also execute it) and then copy that function in the box provided for Question 2 here in Overleaf. In some questions you are also required to copy the saved images (from Jupyter) into the solution boxes in Overleaf. For instance, in Question 3.2 you will be visualizing the gaussian filter. So you will run the corresponding cells in Jupyter (which will save an image for you in PDF form) and then copy that image in Overleaf.
+
+\section*{Submission}
+
+Submission will be done via Gradescope. You will need to submit two things into ONE merged PDF: (1) this PDF with answers filled out (from Overleaf), (2) a PDF printout of your .ipynb file with all cells executed. You do not need to submit you .ipynb file separately. 
+
+\section*{Software Installation}
+
+You will need Jupyter to solve the homework. 
+You may find these links helpful: 
+\begin{itemize}
+    \item Jupyter (https://jupyter.org/install)
+    \item Anaconda (https://docs.anaconda.com/anaconda/install/)
+\end{itemize}
+
+\newpage
+\section{Image Processing}
+\label{Signal Processing 101}
+\subsection{Periodic Signals \mypoints{1.0}}
+Is the 2D complex exponential $x(n_1, n_2) = \exp(j(\omega_1n_1 + \omega_2 n_2))$ periodic in space? Justify.
+\begin{solution}
+Not in general. For periodicity in space we need integers $N_1, N_2 > 0$ such that
+$x(n_1+N_1, n_2) = x(n_1,n_2)$ and $x(n_1, n_2+N_2) = x(n_1,n_2)$, i.e.
+$\omega_1 N_1 = 2\pi k_1$ and $\omega_2 N_2 = 2\pi k_2$ for some integers $k_1, k_2$.
+This requires $\omega_1 / (2\pi)$ and $\omega_2 / (2\pi)$ to both be rational.
+If either ratio is irrational, the signal is \emph{not} periodic in space.
+\end{solution}
+
+\subsection{ Working with LSI systems \mypoints{3.0}}\label{sssec:Linearity}
+Consider an LSI system $T[x] = y$ where $x$ is a 3 dimensional vector, and $y$ is a scalar quantity. We define 3 basis vectors for this 3 dimensional space: $x_1 = [1,0,0]$, $x_2 = [0,1,0]$ and $x_3 = [0,0,1]$. \\
+(i) Given $T[x_1] = a$, $T[x_2] = b$ and $T[x_3] = c$, find the value of $T[x_4]$ where $x_4 = [5,4,3]$. Justify your approach briefly (in less than 3 lines).\\
+(ii) Assume that $T[x_3]$ is unknown. Would you still be able to solve part (i)? \\ 
+(iii) $T[x_3]$ is still unknown. Instead you are given $T[x_5] = d$ where $x_5 = [1,-1,-1]$. Is it possible to now find the value of $T[x_4]$, given the values of $T[x_1], T[x_2]$ (as given in part (i)) and $T[x_5]$? If yes, find $T[x_4]$ as a function of $a,b,d$; otherwise, justify your answer.
+\begin{solution}
+(i) Since $T$ is linear and $x_4 = 5x_1 + 4x_2 + 3x_3$,
+\[ T[x_4] = 5\,T[x_1] + 4\,T[x_2] + 3\,T[x_3] = 5a + 4b + 3c. \]
+
+(ii) No. Without $T[x_3]$ we are missing the response along the basis direction $x_3$, and since $x_4$ has a non-zero component (3) in that direction, $T[x_4]$ cannot be determined.
+
+(iii) Yes. By linearity, $T[x_5] = T[x_1] - T[x_2] - T[x_3] = a - b - c = d$, so
+$c = a - b - d$. Substituting into part (i),
+\[ T[x_4] = 5a + 4b + 3(a - b - d) = 8a + b - 3d. \]
+\end{solution}
+
+\subsection{ Space invariance \mypoints{2.0}}\label{sssec:Space_Invariance}
+Evaluate whether these 2 linear systems are space invariant or not. (The answers should fit in the box.) \\
+(i) $T_1[x(n_1)] = 2x(n_1)$ \\
+(ii) $T_2[x(n_1)] = x(2n_1)$. 
+\begin{solution}
+(i) Space invariant. Let $x'(n_1) = x(n_1-n_0)$. Then $T_1[x'](n_1) = 2x(n_1-n_0)$, which equals $y(n_1-n_0)$ where $y = T_1[x]$.
+
+(ii) Not space invariant. With $x'(n_1)=x(n_1-n_0)$, $T_2[x'](n_1) = x(2n_1-n_0)$, but the shifted output is $y(n_1-n_0) = x(2(n_1-n_0)) = x(2n_1 - 2n_0) \neq x(2n_1 - n_0)$ in general.
+\end{solution}
+
+\subsection{Convolutions \mypoints{4.0}}\label{sssec:Convolutions}
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Images/x.png}
+    \includegraphics[width=0.31\linewidth]{Images/h.png}
+    \caption{(a) Graphical representation of $x$ (b) Graphical representation of $h$}
+    \label{fig:my_label}
+\end{figure}
+Consider 2 discrete 1-D signals $x(n)$ and $h(n)$ defined as follows:  
+\begin{equation}
+    \begin{aligned}
+    x(i) &= i + 1 \quad \forall i \in \{0,1,2,3\} \\
+    x(i) &= 0 \quad \forall i \not\in \{0,1,2,3\}\\
+    h(i) &= i - 1 \quad \forall i \in \{0,1,2\} \\
+    h(i) &= 0 \quad \forall i \not\in \{0,1,2\}\\
+    \end{aligned}
+\end{equation}
+(i) Evaluate the discrete convolution $h * x$. \\
+(ii) Show how you can evaluate the non-zero part of $h * x $ as a product of 2 matrices $H$ and $X$. Use the commented latex code in the solution box for typing out the matrices. 
+\begin{solution}
+(i) Here $x = [1,2,3,4]$ (indices $0\!\ldots\!3$) and $h = [-1, 0, 1]$ (indices $0\!\ldots\!2$). Using $(h*x)[n] = \sum_k h[k]\,x[n-k]$:
+\[
+(h*x)[n] = \begin{cases}
+-1, & n=0 \\
+-2, & n=1 \\
+-2, & n=2 \\
+-2, & n=3 \\
+\phantom{-}3, & n=4 \\
+\phantom{-}4, & n=5 \\
+\phantom{-}0, & \text{otherwise.}
+\end{cases}
+\]
+
+(ii) The non-zero part can be written as $y = H X$ where
+\begin{equation}
+    H = \begin{bmatrix}
+        -1 & 0 & 0 & 0 \\
+        \phantom{-}0 & -1 & 0 & 0 \\
+        \phantom{-}1 & 0 & -1 & 0 \\
+        \phantom{-}0 & 1 & 0 & -1 \\
+        \phantom{-}0 & 0 & 1 & 0 \\
+        \phantom{-}0 & 0 & 0 & 1 \\
+    \end{bmatrix},\quad
+    X = \begin{bmatrix} 1 \\ 2 \\ 3 \\ 4 \end{bmatrix},\quad
+    H X = \begin{bmatrix} -1 \\ -2 \\ -2 \\ -2 \\ \phantom{-}3 \\ \phantom{-}4 \end{bmatrix}.
+\end{equation}
+\end{solution}
+\newpage
+
+\section{2D-Convolution \mypoints{5.0}} 
+
+In this question you will be performing 2D convolution in Python. Your function should be such that the convolved image will have the same size as the input image i.e. you need to perform zero padding on all the sides. 
+(See the Jupyter notebook.)
+
+\textit{This question is often asked in interviews for computer vision/machine learning jobs.}
+
+Make sure that your code is within the bounding box below.
+\begin{solution}
+\begin{minted}{python}
+import numpy as np
+
+def conv2D(image, kernel):
+    """2D convolution with zero padding so output has the same shape as input."""
+    image = np.asarray(image, dtype=np.float64)
+    kernel = np.asarray(kernel, dtype=np.float64)
+    kh, kw = kernel.shape
+    ih, iw = image.shape
+    pad_h, pad_w = kh // 2, kw // 2
+    padded = np.pad(image, ((pad_h, pad_h), (pad_w, pad_w)), mode='constant')
+    # Flip kernel for true convolution
+    flipped = kernel[::-1, ::-1]
+    out = np.zeros_like(image)
+    for i in range(ih):
+        for j in range(iw):
+            out[i, j] = np.sum(padded[i:i+kh, j:j+kw] * flipped)
+    return out
+\end{minted}
+\end{solution}
+
+\newpage
+\section{Image Blurring and Denoising \mypoints{15.0}}
+In this question you will be using your convolution function for image blurring and denoising. Blurring and denoising are often used by the filters in the social media applications like Instagram and Snapchat. 
+
+\subsection{Gaussian Filter \mypoints{3.0}}
+In this sub-part you will be writing a Python function which given a filter size and standard deviation, returns a 2D Gaussian filter. (See the Jupyter notebook.)
+
+Make sure that your code is within the bounding box.
+\begin{solution}
+\begin{minted}{python}
+import numpy as np
+
+def gaussian_filter(filter_size, sigma):
+    """Return a normalized 2D Gaussian filter of shape (filter_size, filter_size)."""
+    k = filter_size // 2
+    ax = np.arange(-k, k + 1)
+    xx, yy = np.meshgrid(ax, ax)
+    kernel = np.exp(-(xx**2 + yy**2) / (2.0 * sigma**2))
+    kernel /= kernel.sum()
+    return kernel
+\end{minted}
+\end{solution}
+
+\subsection{Visualizing the Gaussian filter \mypoints{1.0}}
+
+(See the Jupyter notebook.) You should observe that increasing the standard deviation ($\sigma$) increases the radius of the Gaussian inside the filter.
+
+Copy the saved image from the Jupyter notebook here.
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Images/question_3_2.pdf}
+\end{figure}
+\end{solution}
+
+\subsection{Image Blurring: Effect of increasing the filter size and $\sigma$ \mypoints{1.0}}
+
+(See the Jupyter notebook.) You should observe that the blurring should increase with the kernel size and the standard deviation.
+
+Copy the saved image from the Jupyter notebook here.
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Images/question_3_3.pdf}
+\end{figure}
+\end{solution}
+
+\subsection{Blurring Justification \mypoints{2.0}}
+
+Provide justification as to why the blurring effect increases with the kernel size and $\sigma$?
+
+
+\begin{solution}
+A Gaussian filter is a low-pass filter. Increasing $\sigma$ in the spatial domain widens the Gaussian, which by the Fourier-transform scaling property \emph{narrows} its frequency response, attenuating more high-frequency content (which carries fine detail and edges) and producing a stronger blur.
+
+Increasing the kernel size allows more of the Gaussian's tails to be retained (less truncation), so the effective averaging neighborhood grows and each output pixel becomes a weighted average over more surrounding pixels, again suppressing high frequencies and increasing the blur. If the kernel is too small relative to $\sigma$, the Gaussian is truncated and the blur saturates.
+\end{solution}
+
+\subsection{Median Filtering \mypoints{3.0}}
+In this question you will be writing a Python function which performs median filtering given an input image and the kernel size. (See the Jupyter notebook.)
+
+Make sure that your code is within the bounding box.
+\begin{solution}
+\begin{minted}{python}
+import numpy as np
+
+def median_filter(image, kernel_size):
+    """Apply a (kernel_size x kernel_size) median filter with zero padding."""
+    image = np.asarray(image, dtype=np.float64)
+    k = kernel_size // 2
+    padded = np.pad(image, ((k, k), (k, k)), mode='constant')
+    out = np.zeros_like(image)
+    h, w = image.shape
+    for i in range(h):
+        for j in range(w):
+            out[i, j] = np.median(padded[i:i+kernel_size, j:j+kernel_size])
+    return out
+\end{minted}
+\end{solution}
+
+\subsection{Denoising \mypoints{1.0}}
+(See the Jupyter notebook.)
+
+Copy the saved image from the Jupyter notebook here.
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Images/question_3_5.pdf}
+\end{figure}
+\end{solution}
+
+\subsection{Best Filter \mypoints{2.0}}
+In the previous part which filtering scheme performed the best? And why?
+\begin{solution}
+The median filter performed the best for removing the salt-and-pepper noise. Because the noise consists of extreme outlier intensities (0 or 255), they appear in the tails of the local sorted intensity list and are discarded by the median, which selects the middle value. A linear filter (mean / Gaussian) instead averages the outliers in, smearing the noise into neighboring pixels rather than rejecting it.
+\end{solution}
+
+\subsection{Preserving Edges \mypoints{2.0}}
+Which of the 3 filtering methods preserves edges better? And why? Does this align with the previous part?
+\begin{solution}
+The median filter preserves edges best. It is a non-linear order-statistic operator: across a step edge the median picks one of the two intensity populations rather than averaging them, so the step is kept sharp. The mean and Gaussian filters are linear low-pass operators and inevitably attenuate the high-frequency content that defines edges, blurring them. This aligns with the previous part: the same property (rejecting values that disagree with the local majority) makes the median both noise-robust and edge-preserving.
+\end{solution}
+
+\newpage
+\section{Image Gradients \mypoints{5.0}}
+In this question you will be visualizing the edges in an image by using gradient filters. Gradients filters, as the name suggests, are used for obtaining the gradients (of the pixel intensity values with respect to the spatial location) of an image, which are useful for edge detection.
+
+\subsection{Horizontal Gradient \mypoints{1.0}}
+In this sub-part you will be designing a filter to compute the gradient along the horizontal direction.
+(See the Jupyter notebook.) 
+
+Make sure that your code is within the bounding box.
+\begin{solution}
+\begin{minted}{python}
+import numpy as np
+
+# Prewitt horizontal gradient filter (responds to vertical edges).
+gradient_x = np.array([[-1, 0, 1],
+                       [-1, 0, 1],
+                       [-1, 0, 1]], dtype=np.float64)
+\end{minted}
+\end{solution}
+
+\subsection{Vertical Gradient \mypoints{1.0}}
+In this sub-part you will be designing a filter to compute the gradient along the vertical direction.
+(See the Jupyter notebook.) 
+
+Make sure that your code is within the bounding box.
+\begin{solution}
+\begin{minted}{python}
+import numpy as np
+
+# Prewitt vertical gradient filter (responds to horizontal edges).
+gradient_y = np.array([[-1, -1, -1],
+                       [ 0,  0,  0],
+                       [ 1,  1,  1]], dtype=np.float64)
+\end{minted}
+\end{solution}
+
+\subsection{Visualizing the gradients \mypoints{1.0}}
+(See the Jupyter notebook.)
+
+Copy the saved image from the Jupyter notebook here.
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Images/question_4_3.pdf}
+\end{figure}
+\end{solution}
+
+\subsection{Gradient direction \mypoints{1.0}}
+Using the results from the previous part how can you compute the gradient direction at each pixel in an image?
+
+\begin{solution}
+Let $G_x$ and $G_y$ be the horizontal and vertical gradient images. The gradient direction at each pixel is
+\[
+\theta(i, j) = \operatorname{atan2}\!\big(G_y(i,j),\, G_x(i,j)\big),
+\]
+i.e., $\arctan\!\big(G_y / G_x\big)$ taken with the proper quadrant. The gradient magnitude (often used together with it) is $\sqrt{G_x^2 + G_y^2}$.
+\end{solution}
+
+\subsection{Separable filter \mypoints{1.0}}
+Is the gradient filter separable? If so write it as a product of 1D filters.
+
+\begin{solution}
+Yes. The Prewitt filters are rank-1 and therefore separable as outer products of 1D filters:
+\begin{equation}
+    \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}
+    =
+    \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+    \begin{bmatrix} -1 & 0 & 1 \end{bmatrix},
+\end{equation}
+\begin{equation}
+    \begin{bmatrix} -1 & -1 & -1 \\ \phantom{-}0 & \phantom{-}0 & \phantom{-}0 \\ \phantom{-}1 & \phantom{-}1 & \phantom{-}1 \end{bmatrix}
+    =
+    \begin{bmatrix} -1 \\ \phantom{-}0 \\ \phantom{-}1 \end{bmatrix}
+    \begin{bmatrix} 1 & 1 & 1 \end{bmatrix}.
+\end{equation}
+In each case, one 1D filter is a box-averaging kernel (smoothing) and the other is a centered finite-difference kernel.
+\end{solution}
+
+
+\newpage
+\section{Beyond Gaussian Filtering \mypoints{15.0}}
+\label{Gaussian Filtering}
+\subsection{Living life at the edge \mypoints{3.0}}\label{sssec:derivation}
+The goal is to understand the weakness of Gaussian denoising/filtering, and come up with a better solution. In the lecture and the coding part of this assignment, you would have observed that Gaussian filtering does not preserve edges. Provide a brief justification.
+
+[Hint: Think about the frequency domain interpretation of a Gaussian filter and edges.]
+\begin{solution}
+A Gaussian filter is a low-pass filter --- its Fourier transform is also a Gaussian, concentrated around DC and decaying at high frequencies. Edges in an image correspond to sharp intensity transitions, whose energy is concentrated at \emph{high} spatial frequencies. Because Gaussian filtering attenuates exactly that high-frequency content, the edges are smoothed out together with the noise. Equivalently, in the spatial domain the Gaussian weights pixels purely by spatial proximity and ignores intensity discontinuities, so it averages across edges.
+\end{solution}
+
+\subsection{How to preserve edges \mypoints{2.0}} \label{sssec:kernelshape}
+Can you think of 2 factors which should be taken into account while designing filter weights, such that edges in the image are preserved? More precisely, consider a filter applied around pixel $p$ in the image. What 2 factors should determine the filter weight for a pixel at position $q$ in the filter window?
+\begin{solution}
+The weight given to neighbor $q$ when filtering pixel $p$ should depend on:
+\begin{enumerate}
+    \item \textbf{Spatial closeness}: how close $q$ is to $p$ in space, i.e.\ $\|p - q\|$. Closer pixels should contribute more (as in a Gaussian filter).
+    \item \textbf{Intensity / photometric similarity}: how similar the intensity at $q$ is to that at $p$, i.e.\ $|I_p - I_q|$. Pixels with very different intensity (likely on the other side of an edge) should contribute less, so we do not average across the edge.
+\end{enumerate}
+\end{solution}
+    
+\subsection{Deriving a new filter \mypoints{2.0}} \label{sssec:scenedepth}
+For an image $I$, we can denote the output of Gaussian filter around pixel $p$ as $$ GF[I_p] = \sum_{q \in S} G_{\sigma}\big(\|p - q\|\big)I_{q}.$$
+
+$I_p$ denotes the intensity value at pixel location $p$, $S$ is the set of pixels in the neighbourhood of pixel $p$. $G_{\sigma_p}$ is a 2D-Gaussian distribution function, which depends on $\|p - q\|$, i.e. the spatial distance between pixels $p$ and $q$. 
+Now based on your intuition in the previous question, how would you modify the Gaussian filter to preserve edges? 
+
+[Hint: Try writing the new filter as $$BF[I_p] = \sum_{q \in S} G_{\sigma}\big(\|p-q\|\big)f\big(I_{p}, I_{q}\big)I_q.$$ What is the structure of the function $f(I_{p}, I_{q})$? An example of structure is $f(I_{p}, I_{q}) = h(I_{p} \times I_{q})$ where $h(x)$ is a monotonically increasing function in $x$?]
+\begin{solution}
+We want $f(I_p, I_q)$ to depend only on the intensity \emph{difference} $|I_p - I_q|$ and to be \emph{monotonically decreasing} in that difference, so that pixels whose intensities are close to $I_p$ get a large weight, while pixels across an edge (large intensity gap) get a small weight. Hence $f(I_p, I_q) = h(|I_p - I_q|)$ with $h$ a non-negative, monotonically decreasing function (peak at $0$).
+\end{solution}
+
+
+\subsection{Complete Formula \mypoints{3.0}} \label{sssec:focallength}
+Check if a 1D-Gaussian function satisfies the required properties for $f(.)$ in the previous part. Based on this, write the complete formula for the new filter $BF$.
+\begin{solution}
+A 1D Gaussian $G_{\sigma_r}(t) = \exp\!\left(-\frac{t^2}{2\sigma_r^2}\right)$ is non-negative, peaked at $t=0$, and monotonically decreasing in $|t|$, so it satisfies the requirements for $f$ when applied to the intensity difference $t = |I_p - I_q|$.
+
+Using this and normalizing the weights yields the \textbf{bilateral filter}:
+\[
+BF[I_p] \;=\; \frac{1}{W_p} \sum_{q \in S} G_{\sigma_s}\!\big(\|p - q\|\big)\; G_{\sigma_r}\!\big(|I_p - I_q|\big)\; I_q,
+\]
+where
+\[
+W_p \;=\; \sum_{q \in S} G_{\sigma_s}\!\big(\|p - q\|\big)\; G_{\sigma_r}\!\big(|I_p - I_q|\big),
+\]
+and $\sigma_s$, $\sigma_r$ are the spatial and range (intensity) standard deviations respectively.
+\end{solution}
+    
+\subsection{Filtering \mypoints{3.0}}
+In this question you will be writing a Python function for this new filtering method (See the Jupyter notebook.)
+
+Make sure that your code is within the bounding box.
+\begin{solution}
+\begin{minted}{python}
+import numpy as np
+
+def bilateral_filter(image, kernel_size, sigma_s, sigma_r):
+    """Bilateral filter with zero padding. image is float-valued single-channel."""
+    image = np.asarray(image, dtype=np.float64)
+    k = kernel_size // 2
+    padded = np.pad(image, ((k, k), (k, k)), mode='constant')
+
+    # Precompute the spatial Gaussian (depends only on offsets).
+    ax = np.arange(-k, k + 1)
+    xx, yy = np.meshgrid(ax, ax)
+    spatial = np.exp(-(xx**2 + yy**2) / (2.0 * sigma_s**2))
+
+    h, w = image.shape
+    out = np.zeros_like(image)
+    for i in range(h):
+        for j in range(w):
+            window = padded[i:i+kernel_size, j:j+kernel_size]
+            range_w = np.exp(-((window - image[i, j])**2) / (2.0 * sigma_r**2))
+            weights = spatial * range_w
+            out[i, j] = np.sum(weights * window) / np.sum(weights)
+    return out
+\end{minted}
+\end{solution}
+
+\subsection{Blurring while preserving edges \mypoints{1.0}}
+Copy the saved image from the Jupyter notebook here.
+\begin{solution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Images/question_5_6.pdf}
+\end{figure}
+\end{solution}
+
+\subsection{Cartoon Images \mypoints{1}} \label{sssec:focallength}
+Natural images can be converted to their cartoonized versions using image processing techniques. A cartoonized image can generated from a real image by enhancing the edges, and flattening the intensity variations in the original image. What operations can be used to create such images?
+[Hint: Try using the solutions to some of the problems covered in this homework.] 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Images/cartoon.png}
+    \caption{(a) Cartoonized version (b) Natural Image}
+\end{figure}
+\begin{solution}
+A simple cartoonization pipeline combines tools developed in this homework:
+\begin{enumerate}
+    \item \textbf{Flatten intensity variations} by applying an edge-preserving smoothing filter --- e.g., the bilateral filter from Question~5 (or repeated median filtering). This removes texture while keeping strong edges intact, giving the flat ``poster'' look.
+    \item \textbf{Enhance edges} by computing image gradients (e.g., Sobel filters from Question~4), thresholding the gradient magnitude to obtain a binary edge map, and overlaying these edges in black on the smoothed image.
+\end{enumerate}
+The combination (bilateral-smoothed image) $\times$ (binary edge mask) yields a cartoon-like rendering: smooth color regions outlined by sharp dark contours.
+\end{solution}
+
+\section{Interview Question (Bonus) \mypoints{10}}
+Consider an $256 \times 256$ image which contains a square ($9 \times 9$) in its center. The pixels inside the square have intensity 255, while the remaining pixels are 0. What happens if you run a $9 \times 9$ median filter infinitely many times on the image? Justify your answer.
+
+Assume that there is appropriate zero padding while performing median filtering so that the size of the filtered image is the same as the original image. 
+
+\begin{solution}
+After infinitely many iterations the image becomes \textbf{all zeros} (the white square is completely erased).
+
+Reason. A $9\times 9$ median filter outputs $255$ at pixel $p$ only if at least $\lceil 81/2\rceil = 41$ of the $81$ pixels in its $9\times 9$ window are $255$. Place the square at the image center; for a pixel offset $(dx, dy)$ from the center, the number of $255$-valued pixels in its window equals the area of overlap between its $9\times 9$ window and the $9\times 9$ square, which is
+\[
+N(dx, dy) \;=\; (9 - |dx|)\,(9 - |dy|), \qquad |dx|,|dy| \le 9.
+\]
+At the very center, $N(0,0) = 81 \ge 41$, so it stays $255$. At the four corners of the square, $|dx|=|dy|=4$, giving $N = 5\cdot 5 = 25 < 41$, so those pixels become $0$. After one pass only $49$ white pixels remain (those satisfying $N(dx,dy)\ge 41$), forming a smaller, diamond-like region with bounding box still $9\times 9$ but strictly fewer than $81$ white pixels.
+
+From this point on, the total number of $255$-valued pixels in the image is strictly less than $41$ for the second iteration's central window? More carefully: at each subsequent iteration the white region is a strict subset of the previous one (each pixel needs $\ge 41$ white neighbors, but the previous region has fewer than $81$ white pixels and is not large enough to provide $41$ in any $9\times 9$ window once it has shrunk past a critical size). Iterating, the white region monotonically shrinks and, in finitely many steps, vanishes entirely. After that it stays zero forever, so the limit is the all-zero image. Intuitively, a $9\times 9$ median filter erodes any feature whose support is smaller than roughly half the filter area, and a $9\times 9$ square is exactly that critical size.
+\end{solution}
+
+% \bibliographystyle{plain}
+% \bibliography{bibliography.bib}
+
+
+\end{document}
