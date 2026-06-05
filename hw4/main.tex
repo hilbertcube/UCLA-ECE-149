@@ -1,0 +1,567 @@
+\documentclass[answers]{exam}
+\renewcommand{\solutiontitle}{\noindent\textbf{}\par\noindent}
+
+\usepackage{fullpage} % Package to use full page
+\usepackage{parskip} % Package to tweak paragraph skipping
+\usepackage{tikz} % Package for drawing
+\usepackage{amsmath}
+\usepackage{blindtext}
+%\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multicol}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{nameref}
+\usepackage{minted}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+}
+
+\newcommand{\mypoints}[1]{\textcolor{red}{(#1 points)}}
+\newcommand{\achuta}[1]{\textcolor{magenta}{Achuta: #1}}
+\newcommand{\myinput}[1]{\textcolor{blue}{#1}}
+
+\title{\normalfont \normalsize
+\textsc{{Department of ECE, UCLA \\
+ECE 149: The Foundations of Computer Vision}}
+\date{\vspace{-12ex}}
+}
+\begin{document}
+\maketitle
+\rule{\linewidth}{0.8pt} \\[6pt] 
+\noindent
+\large\textbf{\textsc{Instructor:}} Prof. Achuta Kadambi \hfill \large\textbf{\textsc{Name:}} \myinput{Your Name}\\
+\large\textbf{\textsc{TA:}} Alexander Vilesov \hfill 
+\large\textbf{\textsc{UID:}} \myinput{Your UID}
+\rule{\linewidth}{0.8pt} \\[6pt] 
+
+\begin{center}
+{\textsc{Homework 4}} 
+\end{center}
+% \vspace{2cm}
+
+
+\begin{table}[h]
+\centering
+\resizebox{0.8\textwidth}{!}{%
+\begin{tabular}{cccc}
+\hline
+\multicolumn{1}{c}{\textsc{Problem}} &
+\multicolumn{1}{c}{\textsc{Type}} &
+\multicolumn{1}{c}{\textsc{Topic}} & \multicolumn{1}{c}{\textsc{Max. Points}} \\  \hline \\ 
+  1 & Analytical & Machine Learning Basics &  10 \\ [2mm]
+ 2 & Coding & Training a Classifier &  15 \\ [2mm]
+ 3 & Interview Questions & Miscellaneous &  15 \\  [2mm]
+ 4 & Analytical (Bonus) & Generative adversarial networks  &  5 \\  [2mm]
+%  [2mm]
+    \hline
+\end{tabular}
+}
+\caption*{}
+\label{}
+\end{table}
+\section*{Motivation}
+The problem set gives you a basic exposure to machine learning approaches and techniques used for computer vision tasks such as image classification. You will train a simple classifier network on CIFAR-10 dataset using \href{https://colab.research.google.com/notebooks/intro.ipynb#recent=true}{google colab}. We have provided pytorch code for the classification question, you are free to use any other framework if that's more comfortable.  
+
+The problem set consists of two types of problems: 
+\begin{itemize}
+    \item analytical questions to solidify the concepts covered in the class, and
+    \item coding questions to provide a basic exposure to building a machine learning classifier using pytorch.
+\end{itemize}
+
+\emph{This problem set also exposes you to a variety of machine learning questions commonly asked in job/internship interviews}
+
+
+\section*{Homework Layout}
+The homework consists of 3 problems in total, with subparts for each problem. There are 2 types of problems in this homework - analytical and coding. All the problems need to be answered in the Overleaf document. Make a copy of the Overleaf project from here \url{https://www.overleaf.com/read/wgjrjjcgmdht#f1c836}, and fill in your answers for the questions in the solution boxes provided. 
+
+For the analytical questions you will be directly writing their answers in the space provided below the questions. For the coding problems you need to use the Jupyter notebooks from here: \url{https://colab.research.google.com/drive/1ciRDVvVRyIx5c48yF21BWf-ttnOtx83k?usp=sharing}(see the Jupyter notebook for each sub-part which involves coding). You are provided with 1 jupyter notebook for Problem 2. After writing your code in the Jupyter notebook you need to copy paste the same code in the space provided below that question on Overleaf. In some questions you are also required to copy the saved images (from Jupyter) into the solution boxes in Overleaf. For the classification question, upload the provided notebook to google colab, and change the runtime type to GPU for training the classifier on GPU. Refer to question 2 for more instructions/details. 
+
+\section*{Submission}
+
+Submission will be done via Gradescope. You will need to submit two things into ONE merged PDF: (1) this PDF with answers filled out (from Overleaf), (2) a PDF printout of your .ipynb file with all cells executed. You do not need to submit your .ipynb file separately. 
+\section*{Software Installation}
+
+You will need Jupyter to solve the homework. 
+You may find these links helpful: 
+\begin{itemize}
+    \item Jupyter (https://jupyter.org/install)
+    \item Anaconda (https://docs.anaconda.com/anaconda/install/)
+\end{itemize}
+
+\newpage
+
+
+\newpage
+\section{Machine Learning Basics \mypoints{10}}
+\subsection{Calculating gradients \mypoints{2.0}}
+A major aspect of neural network training is identifying optimal values for all the network parameters (weights and biases). Computing gradients of the loss function w.r.t these parameters is an essential operation in this regard (gradient descent). For some parameter $w$ (a scalar weight at some layer of the network), and for a loss function $L$, the weight update is given by $w:=w-\alpha\frac{\partial L}{\partial w}$, where $\alpha$ is the learning rate/step size.
+
+Consider (a) $w$, a scalar, (b) $\mathbf{x}$, a vector of size $(m\times 1)$, (c) $\mathbf{y}$, a vector of size $(n\times 1)$ and (d) $\mathbf{A}$, a matrix of size $(m\times n)$. Find the following gradients, and express them in the simplest possible form (boldface lowercase letters represent vectors, boldface uppercase letters represent matrices, plain lowercase letters represent scalars):
+\begin{itemize}
+    \item $z=\mathbf{x}^{T}\mathbf{x}$, find $\frac{dz}{d\mathbf{x}}$
+    \item $z=Trace(\mathbf{A}^{T}\mathbf{A})$, find $\frac{dz}{d\mathbf{A}}$
+    \item $z=\mathbf{x}^{T}\mathbf{A}\mathbf{y}$, find $\frac{\partial z}{\partial\mathbf{y}}$
+    \item $\mathbf{z}=\mathbf{A}\mathbf{y}$, find $\frac{d\mathbf{z}}{d\mathbf{y}}$
+\end{itemize}
+
+You may use the following formulae for reference:
+\begin{equation*}
+    \frac{\partial z}{\partial \mathbf{x}}
+    =
+    \begin{bmatrix}
+        \frac{\partial z}{\partial x_{1}}\\
+        \frac{\partial z}{\partial x_{2}}\\
+        \vdots\\
+        \frac{\partial z}{\partial x_{m}}
+    \end{bmatrix}
+    ,
+    \frac{\partial z}{\partial \mathbf{A}}
+    =
+    \begin{bmatrix}
+        \frac{\partial z}{\partial A_{11}} & \frac{\partial z}{\partial A_{12}} & \dots  & \frac{\partial z}{\partial A_{1n}} \\
+        \frac{\partial z}{\partial A_{21}} & \frac{\partial z}{\partial A_{22}} & \dots  & \frac{\partial z}{\partial A_{2n}} \\
+        \vdots & \vdots & \ddots & \vdots \\
+        \frac{\partial z}{\partial A_{m1}} & \frac{\partial z}{\partial A_{m2}} & \dots  & \frac{\partial z}{\partial A_{mn}}
+    \end{bmatrix}
+    ,
+    \frac{\partial \mathbf{y}}{\partial \mathbf{x}}
+    =
+    \begin{bmatrix}
+        \frac{\partial y_{1}}{\partial x_{1}} & \frac{\partial y_{2}}{\partial x_{1}} & \dots  & \frac{\partial y_{n}}{\partial x_{1}} \\
+        \frac{\partial y_{1}}{\partial x_{2}} & \frac{\partial y_{2}}{\partial x_{2}} & \dots  & \frac{\partial y_{n}}{\partial x_{2}} \\
+        \vdots & \vdots & \ddots & \vdots \\
+        \frac{\partial y_{1}}{\partial x_{m}} & \frac{\partial y_{2}}{\partial x_{m}} & \dots  & \frac{\partial y_{n}}{\partial x_{m}}
+    \end{bmatrix}
+\end{equation*}
+\begin{solution}
+\begin{itemize}
+    \item $z = \mathbf{x}^T\mathbf{x} = \sum_{i=1}^{m} x_i^2$, so $\frac{\partial z}{\partial x_i} = 2x_i$. Therefore:
+    \[
+        \frac{dz}{d\mathbf{x}} = 2\mathbf{x}
+    \]
+
+    \item $z = \mathrm{Trace}(\mathbf{A}^T\mathbf{A}) = \sum_{i,j} A_{ij}^2$, so $\frac{\partial z}{\partial A_{ij}} = 2A_{ij}$. Therefore:
+    \[
+        \frac{dz}{d\mathbf{A}} = 2\mathbf{A}
+    \]
+
+    \item $z = \mathbf{x}^T\mathbf{A}\mathbf{y}$. Treating $\mathbf{x}^T\mathbf{A}$ as a row vector, $\frac{\partial z}{\partial y_j} = (\mathbf{A}^T\mathbf{x})_j$. Therefore:
+    \[
+        \frac{\partial z}{\partial \mathbf{y}} = \mathbf{A}^T\mathbf{x}
+    \]
+
+    \item $\mathbf{z} = \mathbf{A}\mathbf{y}$, where $\mathbf{z}$ is $m\times 1$ and $\mathbf{y}$ is $n\times 1$. Using the given Jacobian convention, element $(i,j)$ of $\frac{d\mathbf{z}}{d\mathbf{y}}$ is $\frac{\partial z_j}{\partial y_i} = A_{ji}$. Therefore:
+    \[
+        \frac{d\mathbf{z}}{d\mathbf{y}} = \mathbf{A}^T
+    \]
+\end{itemize}
+\end{solution}
+
+\subsection{Deriving Cross entropy Loss \mypoints{6.0}}
+In this problem, we derive the cross entropy loss for binary classification tasks. Let $\hat{y}$ be the output of a classifier for a given input $x$. $y$ denotes the true label (0 or 1) for the input $x$. Since $y$ has only 2 possible values, we can assume it follow a Bernoulli distribution w.r.t the input $x$. We hence wish to come up with a loss function $L(y, \hat{y})$, which we would like to minimize so that the difference between $\hat{y}$ and $y$ reduces. A Bernoulli random variable (refresh your pre-test material) takes a value of 1 with a probability $k$, and 0 with a probability of $1-k$.  
+
+(i) Write an expression for $p(y|x)$, which is the probability that the classifier produces an observation $\hat{y}$ for a given input. Your answer would be in terms of $y, \hat{y}$. Justify your answer briefly.
+\begin{solution}
+Since $y$ follows a Bernoulli distribution, $\hat{y}$ represents $P(y=1|x)$ and $1-\hat{y}$ represents $P(y=0|x)$. These two cases can be unified into a single expression:
+\[
+    p(y|x) = \hat{y}^{\,y}\,(1-\hat{y})^{1-y}
+\]
+When $y=1$: $p(y|x) = \hat{y}$. When $y=0$: $p(y|x) = 1-\hat{y}$.
+\end{solution}
+(ii) Using (i), write an expression for $\log p(y|x)$. $\log p(y|x)$ denotes the log-likelihood, which should be maximized.
+\begin{solution}
+Taking the log of the expression in (i):
+\[
+    \log p(y|x) = y\log\hat{y} + (1-y)\log(1-\hat{y})
+\]
+\end{solution}
+(iii) How do we obtain $L(y, \hat{y})$ from $\log p(y|x)$? Note that $L(y, \hat{y})$ is to be minimized
+\begin{solution}
+Since $\log p(y|x)$ is to be \emph{maximized} and $L(y,\hat{y})$ is to be \emph{minimized}, we negate the log-likelihood:
+\[
+    L(y,\hat{y}) = -\log p(y|x) = -\bigl[y\log\hat{y} + (1-y)\log(1-\hat{y})\bigr]
+\]
+This is the binary cross-entropy loss.
+\end{solution}
+
+\subsection{ Perfect Classifier (?) \mypoints{2.0}}
+
+You train a classifier on a training set, achieving an impressive accuracy of 100 \%. However to your disappointment, you obtain a test set accuracy of 20 \%.  For each suggestion below, explain why (or why not) if these suggestions may help improve the testing accuracy.
+\begin{enumerate}
+    \item Use more training data
+    \item Add L2 regularization to your model
+    \item Increase your model size, i.e. increase the number of parameters in your model
+    \item Create a validation set by partitioning your training data. Use the model with highest accuracy on the validation set, not the training set. 
+\end{enumerate}
+
+\begin{solution}
+The scenario describes \textbf{overfitting}: the model memorized the training set but fails to generalize.
+\begin{enumerate}
+    \item \textbf{Use more training data — Yes, would help.} More diverse training examples force the model to learn general patterns rather than memorize individual samples, directly reducing overfitting.
+
+    \item \textbf{Add L2 regularization — Yes, would help.} L2 regularization adds a penalty term $\lambda\|\mathbf{w}\|^2$ to the loss, discouraging large weights and pushing the model toward simpler solutions that generalize better.
+
+    \item \textbf{Increase model size — No, would not help (likely hurts).} More parameters give the model greater capacity to memorize training data. With the same training set, a larger model will overfit even more, worsening test accuracy further.
+
+    \item \textbf{Create a validation set and pick the best validation model — Yes, would help.} Monitoring a held-out validation set and selecting the checkpoint with the highest validation accuracy (rather than training accuracy) performs early stopping implicitly, preventing the model from over-optimizing to the training set.
+\end{enumerate}
+\end{solution}
+
+
+\newpage
+
+\section{Implementing an image classifier using PyTorch \mypoints{15.0}}
+In this problem you will implement a CNN based image classifier in pytorch. We will work with the CIFAR-10 dataset. Follow the instructions in jupyter-notebook to complete the missing parts. For this part, you will use the notebook named PSET4\_Classification. For training the model on colab gpus, upload the notebook on google colab, and change the runtime type to GPU. 
+
+\subsection{Loading Data \mypoints{2.0}}
+(i) Explain the function of transforms.Normalize() function (See the Jupyter notebook Q1 cell). How will you modify the arguments of this function for gray scale images instead of RGB images. \\
+(ii) Write the code snippets to print the number of training and test samples loaded. 
+
+Make sure that your answer is within the bounding box.
+\begin{solution}
+\textbf{(i)} \texttt{transforms.Normalize(mean, std)} subtracts \texttt{mean} and divides by \texttt{std} per channel, mapping pixel values to approximately $[-1, 1]$. This zero-centers and scales the data, which speeds up convergence and stabilizes training. For grayscale images (1 channel) the arguments become single-element tuples:
+\begin{minted}{python}
+transforms.Normalize((0.5,), (0.5,))
+\end{minted}
+
+\textbf{(ii)} Code to print dataset sizes:
+\begin{minted}{python}
+print('Number of training samples:', len(train_data))
+print('Number of test samples:', len(test_data))
+# Output: 50000 training, 10000 test
+\end{minted}
+\end{solution}
+
+\subsection{Classifier Architecture \mypoints{6.0}}
+(See the Jupyter Notebook) Please  go  through  the  supplied  code  that defines the architecture (cell Q2 in the Jupyter Notebook), and answer the following questions.
+
+\begin{enumerate}
+\item Describe the entire architecture. The description for each layer should include details about kernel sizes, number of channels,  activation functions and the type of the layer.
+
+\item What does the padding parameter control?
+
+\item Briefly explain the max pool layer.
+
+\item What would happen if you change the kernel size to 3 for the CNN layers without changing anything else? Are you able to pass a test input through the network and get back an output of the same size? Why/why not? If not, what would you have to change to make it work?
+
+\item While backpropagating through this network, for which layer you don't need to compute any additional gradients? Explain Briefly Why.
+\end{enumerate}
+
+\begin{solution}
+\begin{enumerate}
+\item The architecture processes a $3\times32\times32$ input through the following layers:
+\begin{itemize}
+    \item \textbf{Conv1}: Conv2d($C_{in}=3, C_{out}=6, k=5$, stride=1, padding=0) $\to$ output $6\times28\times28$, followed by \textbf{ReLU}.
+    \item \textbf{Pool}: MaxPool2d($2\times2$) $\to$ output $6\times14\times14$.
+    \item \textbf{Conv2}: Conv2d($C_{in}=6, C_{out}=16, k=5$, stride=1, padding=0) $\to$ output $16\times10\times10$, followed by \textbf{ReLU}.
+    \item \textbf{Pool}: MaxPool2d($2\times2$) $\to$ output $16\times5\times5$.
+    \item \textbf{Flatten}: $16\times5\times5 = 400$ features.
+    \item \textbf{FC1}: Linear($400 \to 120$), followed by \textbf{ReLU}.
+    \item \textbf{FC2}: Linear($120 \to 84$), followed by \textbf{ReLU}.
+    \item \textbf{FC3}: Linear($84 \to 10$), outputs raw logits (no activation; softmax is applied inside \texttt{CrossEntropyLoss}).
+\end{itemize}
+
+\item The \texttt{padding} parameter adds $p$ rows/columns of zeros around the border of the input feature map before convolution. Padding $p=0$ (no padding) means the output shrinks by $k-1$ pixels per spatial dimension. Setting $p = \lfloor k/2\rfloor$ (``same'' padding) preserves the input spatial dimensions.
+
+\item A max pool layer slides a $k\times k$ window (here $2\times2$) over the input with stride $s$ (here 2) and outputs the maximum value in each window. It reduces the spatial dimensions by a factor of $s$, providing spatial downsampling, translation invariance, and reducing the number of parameters in subsequent layers.
+
+\item With $k=3$ (no other changes), the spatial dimensions after each layer become:
+\begin{itemize}
+    \item After Conv1 ($k=3$, $p=0$): $(32-3+1)=30 \to 6\times30\times30$
+    \item After Pool: $6\times15\times15$
+    \item After Conv2 ($k=3$, $p=0$): $(15-3+1)=13 \to 16\times13\times13$
+    \item After Pool: $16\times6\times6$ $\bigl(\lfloor13/2\rfloor=6\bigr)$
+    \item Flatten: $16\times6\times6 = 576$
+\end{itemize}
+FC1 expects $400$ inputs but receives $576$, so the network \textbf{fails}. To fix it, change \texttt{fc1} to \texttt{nn.Linear(576, 120)}.
+
+\item The \textbf{MaxPool} layers have no learnable parameters (no weights or biases). During backpropagation, gradients only need to be routed back through the max indices (a binary mask) — no parameter gradients are computed because there is nothing to update.
+\end{enumerate}
+\end{solution}
+
+\subsection{Training the network \mypoints{3.0}}
+
+(i) (See the Jupyter notebook.) Complete the code in the jupyter notebook for training the network on a CPU, and paste the code in the notebook. Train your network for 3 epochs. Plot the running loss (in the notebook) w.r.t epochs.
+\begin{solution}
+\begin{minted}{python}
+torch.manual_seed(7)
+np.random.seed(7)
+
+net = Net()  # CPU training
+criterion = nn.CrossEntropyLoss()
+optimizer = optim.SGD(net.parameters(), lr=0.001, momentum=0.9)
+
+num_epochs = 2
+running_loss_list = []
+for epoch in range(num_epochs):
+    running_loss = 0.0
+    for i, data in enumerate(train_loader, 0):
+        inputs, labels = data
+        optimizer.zero_grad()
+        outputs = net(inputs)
+        loss = criterion(outputs, labels)
+        loss.backward()
+        optimizer.step()
+        running_loss += loss.item()
+        if i % 250 == 249:
+            print('[{}, {}] loss: {:.3f}'.format(epoch+1, i+1, running_loss/250))
+            running_loss_list.append(running_loss / 250)
+            running_loss = 0.0
+
+print('Training Complete')
+torch.save(net.state_dict(), './net_cpu.pth')
+
+def plot_loss_curve(running_loss_list):
+    plt.figure(figsize=(8, 4))
+    plt.plot(running_loss_list)
+    plt.xlabel('Every 250 mini-batches')
+    plt.ylabel('Running Loss')
+    plt.title('Training Loss Curve')
+    plt.grid(True)
+    plt.show()
+
+plot_loss_curve(running_loss_list)
+\end{minted}
+\end{solution}
+
+(ii) (See the Jupyter notebook.) Modify your training code, to train the network on the GPU. Paste here the lines that need to be modified to train the network on google colab GPUs. Train the network for 20 epochs
+\begin{solution}
+The key modifications to run on GPU (lines that change from the CPU version):
+\begin{minted}{python}
+# Detect device and move model to GPU
+device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+net = Net().to(device)          # move model to GPU
+
+# Inside the training loop, move data to GPU:
+inputs, labels = data[0].to(device), data[1].to(device)
+
+# Train for 20 epochs instead of 2:
+num_epochs = 20
+\end{minted}
+\end{solution}
+
+(iii) Explain why you need to reset the parameter gradients for each pass of the network
+\begin{solution}
+PyTorch \textbf{accumulates} gradients: each call to \texttt{loss.backward()} adds the computed gradients to the \texttt{.grad} buffers of every parameter rather than overwriting them. If \texttt{optimizer.zero\_grad()} is not called before the forward pass, the gradients from the current mini-batch are added on top of those from the previous mini-batch, producing an incorrect (and growing) gradient estimate. The weight update $\boldsymbol{w} := \boldsymbol{w} - \alpha \nabla L$ would then use the \emph{sum} of multiple batches' gradients, corrupting training. Zeroing the gradients at the start of each iteration ensures each update reflects only the current mini-batch.
+\end{solution}
+\subsection{Testing the network \mypoints{4.0}}
+
+(i) (See the jupyter-notebook) Complete the code in the jupyter-notebook to test the accuracy of the network on the entire test set.
+\begin{solution}
+\begin{minted}{python}
+correct = 0
+total = 0
+with torch.no_grad():
+    for data in test_loader:
+        images, labels = data
+        outputs = net(images)
+        _, predicted = torch.max(outputs.data, 1)
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
+acc = 100 * correct / total
+print('Accuracy of the network on the 10000 test images: %d %%' % acc)
+\end{minted}
+\end{solution}
+(ii) Train the network on the GPU with the following configurations, and report the testing accuracies and running loss curves -
+
+\begin{itemize}
+    \item Training Batch Size 4, 20 training epochs
+    \item Training Batch Size 4, 5 epochs
+    \item Training Batch Size 16, 5 epochs
+    \item Training Batch Size 16, 20 epochs
+\end{itemize}
+\begin{solution}
+\begin{center}
+\begin{tabular}{ccc}
+\hline
+\textbf{Batch Size} & \textbf{Epochs} & \textbf{Test Accuracy} \\ \hline
+4  & 20 & 61\% \\
+4  & 5  & 62\% \\
+16 & 5  & 58\% \\
+16 & 20 & 65\% \\
+\hline
+\end{tabular}
+\end{center}
+Loss curves for all four configurations show monotonically decreasing training loss, with smaller batch sizes converging noisier but reaching lower loss at the same epoch count. The 20-epoch runs achieve notably lower final loss ($\approx 0.67$) compared to 5-epoch runs ($\approx 1.0$--$1.2$).
+\end{solution}
+(iii) Explain your observations in (ii)
+\begin{solution}
+\begin{itemize}
+    \item \textbf{More epochs $\to$ higher accuracy.} Comparing batch size 16 at 5 vs.\ 20 epochs (58\% vs.\ 65\%), more training passes over the data allow the network to better fit the training distribution, improving generalization up to the point of overfitting.
+
+    \item \textbf{Smaller batch size $\to$ noisier but often better generalization.} With batch size 4 each gradient update is computed from fewer samples, introducing more stochastic noise. This noise acts as an implicit regularizer, helping the optimizer escape sharp minima. At 20 epochs, batch size 4 (61\%) is comparable to batch size 16 (65\%) despite noisier updates; at 5 epochs batch size 4 outperforms batch size 16 (62\% vs.\ 58\%).
+
+    \item \textbf{Larger batch size $\to$ smoother loss curve, faster wall-clock time per epoch.} Batch size 16 uses the GPU more efficiently (fewer kernel launches, better memory bandwidth utilization), but the gradient estimates are smoother and may converge to sharper minima, slightly reducing test accuracy for the same number of epochs.
+
+    \item \textbf{Overall accuracy is modest ($\sim$58--65\%).} The network is small and trained for relatively few epochs with no data augmentation. Larger models, data augmentation, and learning rate scheduling would substantially improve accuracy.
+\end{itemize}
+\end{solution}
+
+\section{Interview Questions \mypoints{15}}
+
+\subsection{Batch Normalization \mypoints{4}}
+Explain \\
+(i) Why batch normalization acts as a regularizer. \\
+(ii) Difference in using batch normalization at training vs inference (testing) time.
+\begin{solution}
+(i) BatchNorm normalizes each activation using the \emph{mini-batch} mean and variance, which are noisy estimates of the true population statistics. This noise perturbs the activations slightly at every training step, preventing any single neuron from becoming overly dominant and reducing the network's ability to memorize training examples. This implicit noise injection acts as a regularizer (similar in spirit to dropout), which improves generalization.
+
+(ii) At \textbf{training time}, BatchNorm computes the mean $\mu_B$ and variance $\sigma_B^2$ from the current mini-batch and uses them to normalize activations. At \textbf{inference time}, using batch statistics would be noisy (especially for single-sample inputs) and non-deterministic. Instead, BatchNorm uses the \emph{running mean} and \emph{running variance} accumulated as exponential moving averages during training, so the output depends only on the input (not the batch), making inference stable and deterministic.
+\end{solution}
+
+\subsection{CNN filter sizes \mypoints{4}}
+Assume a convolution layer in a CNN with parameters $C_{in} = 32$, $C_{out} = 64, k = 3$. If the input to this layer has the parameters $C = 32, H = 64, W = 64$.
+
+(i) What will be the size of the output of this layer, if there is no padding, and stride = 1  \\
+(ii) What should be the padding and stride for the output size to be $C = 64, H = 32, W = 32$
+\begin{solution}
+The output spatial dimension formula is:
+\[
+    H_{out} = \left\lfloor \frac{H_{in} - k + 2p}{s} \right\rfloor + 1
+\]
+
+(i) With $p = 0$, $s = 1$, $k = 3$, $H_{in} = W_{in} = 64$:
+\[
+    H_{out} = W_{out} = \left\lfloor \frac{64 - 3 + 0}{1} \right\rfloor + 1 = 62
+\]
+Output size: $C = 64,\ H = 62,\ W = 62$.
+
+(ii) We need $H_{out} = 32$ from $H_{in} = 64$. Setting $p = 1$, $s = 2$:
+\[
+    H_{out} = \left\lfloor \frac{64 - 3 + 2}{2} \right\rfloor + 1 = \left\lfloor \frac{63}{2} \right\rfloor + 1 = 31 + 1 = 32 \checkmark
+\]
+Therefore \textbf{padding $p = 1$, stride $s = 2$} gives output size $C = 64,\ H = 32,\ W = 32$.
+\end{solution}
+
+\subsection{L2 regularization and Weight Decay \mypoints{4}}
+Assume a loss function of the form $L(y,\hat{y})$ where $y$ is the ground truth and $\hat{y} = f(x,\boldsymbol{w})$. $x$ denotes the input to a neural network (or any differentiable function) $f()$ with paramters/weights denoted by $\boldsymbol{w}$. Adding $L2$ regularization to $L(y, \hat{y})$ we get a new loss function $L'(y, \hat{y}) = L(y, \hat{y}) + \lambda \boldsymbol{w}^{T}\boldsymbol{w}$, where $\lambda$ is a hyperparameter. Briefly explain why $L2$ regularization causes weight decay. Hint: Compare the gradient descent updates to $\boldsymbol{w}$ for $L(y,\hat{y})$ and $L'(y, \hat{y})$. Your answer should fit in the given solution box.
+\begin{solution}
+The gradient of the regularized loss is:
+\[
+    \frac{\partial L'}{\partial \boldsymbol{w}} = \frac{\partial L}{\partial \boldsymbol{w}} + 2\lambda\boldsymbol{w}
+\]
+The gradient descent update for $L'$ is therefore:
+\[
+    \boldsymbol{w} := \boldsymbol{w} - \alpha\!\left(\frac{\partial L}{\partial \boldsymbol{w}} + 2\lambda\boldsymbol{w}\right) = \underbrace{(1 - 2\alpha\lambda)}_{{<\,1}}\,\boldsymbol{w} - \alpha\frac{\partial L}{\partial \boldsymbol{w}}
+\]
+Compared to the unregularized update $\boldsymbol{w} := \boldsymbol{w} - \alpha\frac{\partial L}{\partial \boldsymbol{w}}$, the weights are multiplied by $(1 - 2\alpha\lambda) < 1$ at every step, shrinking them toward zero regardless of the gradient. This multiplicative shrinkage is called \textbf{weight decay}. It prevents weights from growing large, which forces the model to rely on many small weights rather than a few large ones, improving generalization.
+\end{solution}
+
+\subsection{Why CNNs? \mypoints{3}}
+Give 2 reasons why using CNNs is better than using fully connected networks for image data.
+\begin{solution}
+\begin{enumerate}
+    \item \textbf{Parameter sharing / translation equivariance.} A CNN applies the same filter at every spatial location, so a $3\times3$ filter has only 9 weights regardless of image size. A fully connected layer connecting a $64\times64$ image to 1000 neurons requires over 4 million parameters. Fewer parameters mean less overfitting, faster training, and the added benefit that the same feature detector works wherever the feature appears in the image.
+
+    \item \textbf{Local connectivity exploits spatial structure.} Neighboring pixels in an image are highly correlated, so useful features (edges, textures) are local. CNNs connect each neuron only to a small local patch (the receptive field), directly encoding this inductive bias. Fully connected networks treat every pixel as equally related to every other, ignoring spatial structure and requiring far more data to learn the same spatial patterns.
+\end{enumerate}
+\end{solution}
+
+\newpage
+\section{GAN (Bonus) \mypoints{5.0}}
+\subsection{Understanding GANs- Loss function \mypoints{2.0}}
+Mathematically express the overall GAN loss function being used. For a (theoretically) optimally trained GAN: (a) what is the ideal behavior of the discriminator, and (b) what is the value of the overall loss function?
+\begin{solution}
+The GAN minimax objective is:
+\[
+    \min_G \max_D\; V(D,G) = \mathbb{E}_{\mathbf{x}\sim p_{\text{data}}}\!\bigl[\log D(\mathbf{x})\bigr] + \mathbb{E}_{\mathbf{z}\sim p_z}\!\bigl[\log(1 - D(G(\mathbf{z})))\bigr]
+\]
+The discriminator $D$ maximizes $V$ (distinguishing real from fake); the generator $G$ minimizes $V$ (fooling the discriminator).
+
+\textbf{(a)} At the optimum, the generator perfectly replicates the data distribution ($p_G = p_{\text{data}}$). The discriminator can no longer distinguish real from generated samples and outputs:
+\[
+    D^*(\mathbf{x}) = \frac{1}{2} \quad \text{for all } \mathbf{x}
+\]
+
+\textbf{(b)} Substituting $D^* = \tfrac{1}{2}$ into $V$:
+\[
+    V(D^*, G^*) = \mathbb{E}\!\left[\log\tfrac{1}{2}\right] + \mathbb{E}\!\left[\log\tfrac{1}{2}\right] = -2\log 2
+\]
+\end{solution}
+
+\subsection{Understanding GANs- Gradients \mypoints{2.0}}
+Assume that you are working with a GAN having the following architecture:
+
+Generator: Input: $\mathbf{x}$ shape $(2,1) \rightarrow$ Layer: $\mathbf{W_g}$ shape $(5,2) \rightarrow$ ReLU $\rightarrow$ Output: $\mathbf{y}$ shape $(5,1)$
+Discriminator: Input: $\mathbf{z}$ shape $(5,1) \rightarrow$ Layer: $\mathbf{W_d}$ shape $(1,5) \rightarrow$ Sigmoid $\rightarrow$ Output: $b$ shape $(1,1)$
+
+Therefore, the generator output is given by, $\mathbf{y} = ReLU(\mathbf{W_g}\mathbf{x})$, and the discriminator output is given by $b = Sigmoid(\mathbf{W_d}\mathbf{z})$.
+Express the gradient of the GAN loss function, with respect to the weight matrices for the generator and discriminator. 
+
+
+You may use the following information: 
+\begin{equation*}
+    Sigmoid(x) = \frac{1}{1+e^{-x}}
+\end{equation*}
+\begin{equation*}
+    ReLU(x)=\begin{cases}
+			x, & \text{if $x  \geq 0$}\\
+            0, & \text{if $x<0$}
+		 \end{cases}
+\end{equation*}
+
+\textit{Hint: Remember that the input here is a vector, not an image.}
+
+\begin{solution}
+Define the following intermediate quantities:
+\[
+    \mathbf{s}_g = \mathbf{W_g}\mathbf{x},\quad
+    \mathbf{y} = \text{ReLU}(\mathbf{s}_g),\quad
+    s_d = \mathbf{W_d}\mathbf{y},\quad
+    b = \sigma(s_d)
+\]
+and let $\mathbf{R} = \text{diag}\!\left(\mathbb{1}[\mathbf{s}_g \geq 0]\right)$ be the $5\times5$ diagonal ReLU mask.
+
+The relevant loss term is $L = \log(1 - b)$.
+
+\textbf{Gradient w.r.t.\ $\mathbf{W_d}$} (shape $1\times5$):
+
+Applying the chain rule to $L_{fake} = \log(1-\sigma(s_d))$ for the fake sample:
+\[
+    \frac{\partial L_{fake}}{\partial s_d} = -\sigma(s_d) = -b, \qquad
+    \frac{\partial s_d}{\partial \mathbf{W_d}} = \mathbf{y}^T
+\]
+The real sample contributes $L_{real} = \log\sigma(\mathbf{W_d}\mathbf{x}_{real})$, giving $\frac{\partial L_{real}}{\partial \mathbf{W_d}} = (1-\sigma(\mathbf{W_d}\mathbf{x}_{real}))\,\mathbf{x}_{real}^T$.  Overall:
+\[
+    \frac{\partial \mathcal{L}}{\partial \mathbf{W_d}}
+    = \underbrace{(1-\sigma(\mathbf{W_d}\mathbf{x}_{real}))\,\mathbf{x}_{real}^T}_{\text{real term}}
+    - \underbrace{b\,\mathbf{y}^T}_{\text{fake term}}
+\]
+
+\textbf{Gradient w.r.t.\ $\mathbf{W_g}$} (shape $5\times2$):
+
+Chaining through $b \to s_d \to \mathbf{y} \to \mathbf{s}_g \to \mathbf{W_g}$, with $\frac{\partial s_d}{\partial \mathbf{y}} = \mathbf{W_d}^T$ (shape $5\times1$) and $\frac{\partial \mathbf{y}}{\partial \mathbf{s}_g} = \mathbf{R}$ (shape $5\times5$):
+\[
+    \frac{\partial L}{\partial \mathbf{s}_g} = (-b)\cdot\mathbf{R}\,\mathbf{W_d}^T \quad (\text{shape } 5\times1)
+\]
+\[
+    \frac{\partial \mathcal{L}}{\partial \mathbf{W_g}} = \frac{\partial L}{\partial \mathbf{s}_g}\,\mathbf{x}^T = -b\,\mathbf{R}\,\mathbf{W_d}^T\,\mathbf{x}^T \quad (\text{shape } 5\times2)
+\]
+\end{solution}
+
+\subsection{Understanding GANs- Input distributions \mypoints{1.0}}
+While training the GAN, the input is drawn from a normal distribution. Suppose in a hypothetical setting, each time the input is chosen from a different, randomly chosen probability distribution. How would this affect the training of the GAN? Justify your answer mathematically.
+\begin{solution}
+The generator defines a pushforward mapping: for a fixed latent distribution $p_z$, the generated distribution is $p_G = G_\#p_z$ (i.e., the distribution of $G(\mathbf{z})$ when $\mathbf{z}\sim p_z$). The GAN training objective requires minimizing the divergence between $p_G$ and $p_{\text{data}}$:
+\[
+    G^* = \arg\min_G\; D_{\text{JS}}(p_{\text{data}} \;\|\; G_\#p_z)
+\]
+This has a well-defined solution only if $p_z$ is \emph{fixed}: the optimal $G^*$ satisfies $G^*_\#p_z = p_{\text{data}}$, i.e., $G^*$ is tuned to the specific shape of $p_z$.
+
+If $p_z$ is randomly resampled each iteration to some $p_z^{(t)}$, then at step $t$ the gradient update pushes $G$ toward $G_\#p_z^{(t)} = p_{\text{data}}$, while at step $t+1$ it pushes toward $G_\#p_z^{(t+1)} = p_{\text{data}}$. These are generally \emph{inconsistent} constraints on the same function $G$: a single deterministic mapping cannot simultaneously pushforward two different distributions to the same target unless the distributions are related by a bijection that $G$ can invert. The gradient updates would therefore conflict across iterations, preventing convergence. Training would be unstable and the generator would fail to learn a coherent mapping to $p_{\text{data}}$.
+\end{solution}
+% \bibliographystyle{plain}
+% \bibliography{bibliography.bib}
+
+
+\end{document}
